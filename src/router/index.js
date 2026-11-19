@@ -17,7 +17,12 @@ const routes = [
         path: 'login',
         name: 'Login',
         component: () => import('../views/Login.vue') // Sẽ tạo file này sau
-      }
+      },
+      {
+        path: 'booking/:id', // Nhận ID phim trên URL
+        name: 'Booking',
+        component: () => import('../views/Booking.vue')
+      },
     ]
   },
 

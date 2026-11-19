@@ -32,6 +32,8 @@
       <router-view />
     </main>
 
+    <Chatbot />
+
     <!-- Chân trang -->
     <footer class="bg-dark text-white text-center py-4 mt-5 border-top border-secondary">
       <p class="mb-0 fw-bold">© 2026 TICKET-AI Cinema. Đồ án Niên luận.</p>
@@ -42,6 +44,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import Chatbot from '../Chatbot.vue';
 
 const router = useRouter();
 const isLoggedIn = ref(false);
