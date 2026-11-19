@@ -1,42 +1,113 @@
 <template>
-  <div class="d-flex min-vh-100 bg-light">
-    <!-- Sidebar dọc cho Admin -->
-    <aside class="bg-dark text-white p-4 d-flex flex-column shadow" style="width: 260px;">
-      <h3 class="fw-bold text-warning mb-4">🛠️ CINEMA ADMIN</h3>
-      
-      <ul class="nav flex-column mb-auto">
-        <li class="nav-item mb-2">
-          <router-link to="/admin/dashboard" class="nav-link text-white bg-primary rounded fw-bold">
-            🎬 Quản lý Phim
-          </router-link>
-        </li>
-        <li class="nav-item">
-          <a href="#" class="nav-link text-white fw-bold">🎟️ Quản lý Suất chiếu</a>
-        </li>
-      </ul>
+  <div class="min-h-screen flex bg-cinema-950 text-gray-100 selection:bg-cinema-crimson selection:text-white">
+    <!-- Admin Sidebar -->
+    <aside class="w-64 bg-cinema-900 border-r border-gray-800 flex flex-col shrink-0">
+      <!-- Admin Header / Brand -->
+      <div class="h-16 px-6 flex items-center gap-3 border-b border-gray-800">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-500 to-cinema-gold flex items-center justify-center text-cinema-950 font-black shadow-md">
+          <ShieldAlert class="w-5 h-5 text-gray-950" />
+        </div>
+        <div>
+          <h2 class="text-sm font-extrabold tracking-wider text-white">CINEVIE ADMIN</h2>
+          <span class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase">Portal Quản Trị</span>
+        </div>
+      </div>
 
-      <!-- Nút đăng xuất ở đáy Sidebar -->
-      <button class="btn btn-outline-light mt-auto fw-bold" @click="handleLogout">
-        🚪 Đăng xuất
-      </button>
+      <!-- Navigation Links -->
+      <nav class="flex-grow p-4 space-y-1.5 text-sm font-medium">
+        <router-link
+          to="/admin/dashboard"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all"
+          :class="$route.path === '/admin/dashboard' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
+        >
+          <LayoutDashboard class="w-4 h-4" />
+          Tổng Quan (Thực Tế)
+        </router-link>
+
+        <router-link
+          to="/admin/movies"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all"
+          :class="$route.path === '/admin/movies' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
+        >
+          <Film class="w-4 h-4" />
+          Quản Lý Phim & TMDB
+        </router-link>
+
+        <router-link
+          to="/admin/showtimes"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all"
+          :class="$route.path === '/admin/showtimes' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
+        >
+          <CalendarClock class="w-4 h-4" />
+          Xếp Suất Chiếu (Bulk)
+        </router-link>
+
+        <router-link
+          to="/"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800/80 hover:text-white transition-all mt-6"
+        >
+          <Home class="w-4 h-4" />
+          Về Giao Diện Khách
+        </router-link>
+      </nav>
+
+      <!-- User Profile & Logout Bottom Section -->
+      <div class="p-4 border-t border-gray-800">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs uppercase border border-amber-500/30">
+              {{ authStore.userName.charAt(0) }}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-200 truncate max-w-[110px]">{{ authStore.userName }}</span>
+              <span class="text-[10px] text-gray-400 uppercase tracking-wider font-medium">{{ authStore.userRole }}</span>
+            </div>
+          </div>
+          <button 
+            @click="handleLogout"
+            class="p-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-colors"
+            title="Đăng xuất"
+          >
+            <LogOut class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
     </aside>
 
-    <!-- Nơi nhúng nội dung trang Admin -->
-    <main class="flex-grow-1 p-5">
-      <router-view />
-    </main>
+    <!-- Main Content Area -->
+    <div class="flex-grow flex flex-col overflow-y-auto">
+      <header class="h-16 bg-cinema-900/60 backdrop-blur-md border-b border-gray-800 px-8 flex items-center justify-between">
+        <h1 class="text-base font-bold text-gray-200">Hệ Thống Quản Trị Rạp Phim CINEVIE</h1>
+        <div class="flex items-center gap-3 text-xs text-gray-400">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          PostgreSQL & Redis Live Sync
+        </div>
+      </header>
+
+      <main class="p-8">
+        <router-view />
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../../stores/auth'
+import { 
+  ShieldAlert, 
+  LayoutDashboard, 
+  Film, 
+  CalendarClock, 
+  Home, 
+  LogOut 
+} from 'lucide-vue-next'
 
-const router = useRouter();
+const router = useRouter()
+const authStore = useAuthStore()
 
 const handleLogout = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('userRole');
-  alert("Đã thoát phiên quản trị!");
-  router.push('/portal-qtv-99x'); // Đẩy về lại cổng đăng nhập nội bộ
-};
+  authStore.logout()
+  router.push('/portal-qtv-99x')
+}
 </script>

@@ -1,118 +1,126 @@
 <template>
-  <div class="chatbot-container">
-    <!-- Nút hình tròn để mở Chatbot -->
-    <button v-if="!isOpen" class="btn btn-danger chat-toggle-btn shadow-lg" @click="isOpen = true">
-      💬 <span class="fw-bold">Hỏi AI</span>
+  <div class="fixed bottom-6 right-6 z-50">
+    <!-- Chat Toggle Button -->
+    <button 
+      @click="isOpen = !isOpen" 
+      class="w-14 h-14 rounded-full bg-gradient-to-tr from-cinema-crimson to-cinema-gold text-white flex items-center justify-center shadow-xl shadow-cinema-crimson/30 hover:scale-110 active:scale-95 transition-all duration-200 border-2 border-white/20"
+      title="Trợ lý AI CINEVIE"
+    >
+      <Bot v-if="!isOpen" class="w-6 h-6" />
+      <X v-else class="w-6 h-6" />
     </button>
 
-    <!-- Khung cửa sổ Chat -->
-    <div v-else class="chat-window card shadow-lg border-0">
-      <!-- Tiêu đề Chat -->
-      <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center fw-bold py-3">
-        <span>🤖 Trợ lý TICKET-AI</span>
-        <button class="btn btn-sm btn-outline-light border-0" @click="isOpen = false">❌</button>
+    <!-- Chat Dialog Window -->
+    <div 
+      v-if="isOpen" 
+      class="absolute bottom-16 right-0 w-[360px] sm:w-[400px] h-[520px] bg-cinema-900/95 backdrop-blur-2xl border border-gray-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200"
+    >
+      <!-- Chat Header -->
+      <div class="p-4 bg-cinema-950/80 border-b border-gray-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center text-white shadow-md">
+            <Bot class="w-5 h-5" />
+          </div>
+          <div>
+            <h4 class="text-sm font-black text-white">AI Assistant CINEVIE</h4>
+            <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Groq LLM Active
+            </div>
+          </div>
+        </div>
+        <button @click="isOpen = false" class="text-gray-400 hover:text-white p-1 rounded-lg">
+          <X class="w-4 h-4" />
+        </button>
       </div>
 
-      <!-- Khu vực hiển thị tin nhắn -->
-      <div class="card-body chat-messages bg-light" ref="chatBox">
-        <div v-for="(msg, index) in messages" :key="index" 
-             :class="['mb-3 p-2 rounded text-white', msg.sender === 'user' ? 'bg-primary ms-auto' : 'bg-secondary me-auto']"
-             style="max-width: 80%; width: fit-content; font-size: 0.95rem;">
-          {{ msg.text }}
+      <!-- Messages Stream -->
+      <div class="flex-grow p-4 overflow-y-auto space-y-3 text-xs" ref="chatContainer">
+        <div 
+          v-for="(msg, index) in messages" 
+          :key="index"
+          class="flex"
+          :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'"
+        >
+          <div 
+            class="max-w-[80%] rounded-2xl p-3 leading-relaxed"
+            :class="msg.sender === 'user' ? 'bg-cinema-crimson text-white rounded-br-none shadow-md' : 'bg-gray-800/90 text-gray-200 rounded-bl-none border border-gray-700/60'"
+          >
+            {{ msg.text }}
+          </div>
         </div>
-        
-        <!-- Hiệu ứng AI đang gõ chữ -->
-        <div v-if="isTyping" class="text-muted small fst-italic mb-2">
-          AI đang suy nghĩ...
+
+        <div v-if="loading" class="flex justify-start">
+          <div class="bg-gray-800/90 text-gray-400 rounded-2xl rounded-bl-none p-3 border border-gray-700/60 flex items-center gap-2">
+            <Loader2 class="w-3.5 h-3.5 animate-spin" />
+            <span>AI đang tìm dữ liệu...</span>
+          </div>
         </div>
       </div>
 
-      <!-- Khu vực nhập tin nhắn -->
-      <div class="card-footer bg-white p-2">
-        <form @submit.prevent="sendMessage" class="input-group">
-          <input v-model="userInput" type="text" class="form-control" placeholder="Hỏi rạp chiếu phim..." :disabled="isTyping">
-          <button type="submit" class="btn btn-danger fw-bold" :disabled="isTyping || !userInput.trim()">Gửi</button>
-        </form>
-      </div>
+      <!-- Input Form -->
+      <form @submit.prevent="sendMessage" class="p-3 bg-cinema-950 border-t border-gray-800 flex gap-2">
+        <input 
+          v-model="inputMessage" 
+          type="text" 
+          placeholder="Hỏi về phim, giá vé, suất chiếu..." 
+          class="flex-grow px-4 py-2.5 rounded-xl bg-cinema-900 border border-gray-700 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-cinema-gold"
+          :disabled="loading"
+        />
+        <button 
+          type="submit" 
+          :disabled="!inputMessage.trim() || loading"
+          class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold text-white flex items-center justify-center shrink-0 hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:scale-100 transition-all shadow-md"
+        >
+          <Send class="w-4 h-4" />
+        </button>
+      </form>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue';
-import api from '../services/api';
+import { ref, nextTick } from 'vue'
+import api from '../services/api'
+import { Bot, X, Send, Loader2 } from 'lucide-vue-next'
 
-const isOpen = ref(false);
-const userInput = ref('');
-const isTyping = ref(false);
-const chatBox = ref(null);
+const isOpen = ref(false)
+const loading = ref(false)
+const inputMessage = ref('')
+const chatContainer = ref(null)
 
-// Lời chào mặc định
 const messages = ref([
-  { sender: 'ai', text: 'Chào bạn! Mình là AI của rạp. Bạn muốn hỏi phim gì hay giá vé ra sao?' }
-]);
+  {
+    sender: 'ai',
+    text: 'Xin chào! Tôi là Trợ lý AI của rạp CINEVIE. Bạn có câu hỏi nào về lịch chiếu, thời lượng hay giá vé không?'
+  }
+])
+
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (chatContainer.value) {
+      chatContainer.value.scrollTop = chatContainer.value.scrollHeight
+    }
+  })
+}
 
 const sendMessage = async () => {
-  if (!userInput.value.trim()) return;
+  const query = inputMessage.value.trim()
+  if (!query) return
 
-  // 1. Thêm tin nhắn của user vào mảng
-  const question = userInput.value;
-  messages.value.push({ sender: 'user', text: question });
-  userInput.value = '';
-  isTyping.value = true;
-  
-  scrollToBottom();
+  messages.value.push({ sender: 'user', text: query })
+  inputMessage.value = ''
+  loading.value = true
+  scrollToBottom()
 
   try {
-    // 2. Gửi câu hỏi lên API Node.js (Node.js sẽ gửi sang Python)
-    const response = await api.post('/chat', { question: question });
-    
-    // 3. Nhận câu trả lời và hiển thị
-    messages.value.push({ sender: 'ai', text: response.data.answer });
+    const res = await api.post('/chat', { question: query })
+    messages.value.push({ sender: 'ai', text: res.data?.answer || 'Xin lỗi, tôi chưa có thông tin về nội dung này.' })
   } catch (error) {
-    messages.value.push({ sender: 'ai', text: 'Xin lỗi, hệ thống AI đang bảo trì. Vui lòng thử lại sau!' });
+    messages.value.push({ sender: 'ai', text: 'Hệ thống AI hiện đang bận hoặc quá tải. Vui lòng thử lại sau.' })
   } finally {
-    isTyping.value = false;
-    scrollToBottom();
+    loading.value = false
+    scrollToBottom()
   }
-};
-
-// Hàm cuộn khung chat xuống dưới cùng khi có tin nhắn mới
-const scrollToBottom = async () => {
-  await nextTick();
-  if (chatBox.value) {
-    chatBox.value.scrollTop = chatBox.value.scrollHeight;
-  }
-};
+}
 </script>
-
-<style scoped>
-.chatbot-container {
-  position: fixed;
-  bottom: 25px;
-  right: 25px;
-  z-index: 9999;
-}
-
-.chat-toggle-btn {
-  border-radius: 30px;
-  padding: 12px 20px;
-  font-size: 1.1rem;
-}
-
-.chat-window {
-  width: 350px;
-  height: 500px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 15px;
-  overflow: hidden;
-}
-
-.chat-messages {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-</style>

@@ -3,7 +3,7 @@ import CustomerLayout from '../components/layouts/CustomerLayout.vue'
 import AdminLayout from '../components/layouts/AdminLayout.vue'
 
 const routes = [
-  // --- NHÁNH 1: DÀNH CHO KHÁCH HÀNG ---
+  // --- NHÁNH 1: DÀNH CHO KHÁCH HÀNG & CỘNG ĐỒNG ---
   {
     path: '/',
     component: CustomerLayout,
@@ -11,23 +11,41 @@ const routes = [
       {
         path: '',
         name: 'Home',
-        component: () => import('../views/Home.vue') // Sẽ tạo file này sau
+        component: () => import('../views/Home.vue')
+      },
+      {
+        path: 'movie/:id',
+        name: 'MovieDetail',
+        component: () => import('../views/MovieDetail.vue')
       },
       {
         path: 'login',
         name: 'Login',
-        component: () => import('../views/Login.vue') // Sẽ tạo file này sau
+        component: () => import('../views/Login.vue')
       },
       {
-        path: 'booking/:id', // Nhận ID phim trên URL
+        path: 'booking/:id',
         name: 'Booking',
         component: () => import('../views/Booking.vue')
       },
+      {
+        path: 'my-tickets',
+        name: 'MyTickets',
+        component: () => import('../views/MyTickets.vue'),
+        meta: { requiresAuth: true }
+      }
     ]
   },
 
-  // --- NHÁNH 2: DÀNH CHO QUẢN TRỊ VIÊN ---
-  // Tạo một đường dẫn đăng nhập ẩn (Khó đoán) dành riêng cho Admin
+  // --- NHÁNH 2: CỔNG BÁN VÉ TẠI QUẦY (STAFF POS) ---
+  {
+    path: '/staff/pos',
+    name: 'StaffPOS',
+    component: () => import('../views/StaffPOS.vue'),
+    meta: { requiresStaff: true }
+  },
+
+  // --- NHÁNH 3: DÀNH CHO QUẢN TRỊ VIÊN ---
   {
     path: '/portal-qtv-99x', 
     name: 'AdminLogin',
@@ -42,6 +60,16 @@ const routes = [
         path: 'dashboard',
         name: 'AdminDashboard',
         component: () => import('../views/AdminDashboard.vue')
+      },
+      {
+        path: 'movies',
+        name: 'AdminMovies',
+        component: () => import('../views/AdminMovies.vue')
+      },
+      {
+        path: 'showtimes',
+        name: 'AdminShowtimes',
+        component: () => import('../views/AdminShowtimes.vue')
       }
     ]
   }
@@ -52,21 +80,37 @@ const router = createRouter({
   routes
 })
 
-// BẢO VỆ CỔNG (Navigation Guard) - Cú pháp chuẩn Vue 4
+// Navigation Guard
 router.beforeEach((to, from) => {
-  const userRole = localStorage.getItem('userRole'); 
+  const token = localStorage.getItem('token')
+  const userRole = localStorage.getItem('userRole')
 
-  // Nếu trang muốn vào có gắn cờ requiresAdmin
+  if (to.matched.some(record => record.meta.requiresAuth)) {
+    if (!token) {
+      alert("Vui lòng đăng nhập để tiếp tục!")
+      return '/login'
+    }
+  }
+
   if (to.matched.some(record => record.meta.requiresAdmin)) {
     if (userRole === 'Admin') {
-      return true; // Đúng Admin -> Cho qua
+      return true
     } else {
-      alert("Bạn không có quyền truy cập khu vực này!");
-      return '/'; // Đá về trang chủ thay vì dùng next('/')
+      alert("Bạn không có quyền truy cập khu vực quản trị!")
+      return '/'
+    }
+  }
+
+  if (to.matched.some(record => record.meta.requiresStaff)) {
+    if (userRole === 'Staff' || userRole === 'Admin') {
+      return true
+    } else {
+      alert("Chỉ nhân viên hoặc quản trị viên mới có thể mở màn hình POS!")
+      return '/login'
     }
   }
   
-  return true; // Các trang bình thường thì đi thoải mái
+  return true
 })
 
 export default router

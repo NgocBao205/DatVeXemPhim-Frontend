@@ -1,65 +1,162 @@
 <template>
-  <div class="bg-black min-vh-100">
-    <!-- Navbar Bootstrap màu đen trong suốt -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
-      <div class="container">
-        <!-- Logo -->
-        <router-link class="navbar-brand fw-bold text-danger fs-3" to="/">🎬 TICKET-AI</router-link>
-        
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto fw-bold">
-            <li class="nav-item">
-              <router-link class="nav-link" to="/">Trang Chủ</router-link>
-            </li>
-            <!-- Ẩn/Hiện dựa vào trạng thái đăng nhập -->
-            <li class="nav-item" v-if="!isLoggedIn">
-              <router-link class="nav-link text-white bg-danger rounded px-3 ms-2" to="/login">Đăng nhập</router-link>
-            </li>
-            <li class="nav-item" v-else>
-              <a class="nav-link text-warning ms-2" href="#" @click.prevent="handleLogout">🚪 Đăng xuất</a>
-            </li>
-          </ul>
+  <div class="min-h-screen flex flex-col bg-cinema-950 text-gray-100 selection:bg-cinema-crimson selection:text-white">
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-cinema-900/90 backdrop-blur-md border-b border-gray-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <!-- Logo & Brand -->
+        <router-link to="/" class="flex items-center gap-2 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center shadow-lg shadow-cinema-crimson/20 group-hover:scale-105 transition-transform duration-200">
+            <Clapperboard class="w-5 h-5 text-white" />
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xl font-extrabold tracking-wider bg-gradient-to-r from-white via-gray-200 to-cinema-gold bg-clip-text text-transparent">
+              CINE<span class="text-cinema-crimson">VIE</span>
+            </span>
+            <span class="text-[10px] tracking-widest uppercase text-gray-400 font-semibold -mt-1">Cinema Experience</span>
+          </div>
+        </router-link>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+          <router-link 
+            to="/" 
+            class="transition-colors hover:text-cinema-gold"
+            :class="$route.path === '/' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
+          >
+            Trang Chủ
+          </router-link>
+          <router-link 
+            v-if="authStore.isAuthenticated"
+            to="/my-tickets" 
+            class="transition-colors hover:text-cinema-gold"
+            :class="$route.path === '/my-tickets' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
+          >
+            Vé Của Tôi
+          </router-link>
+          <router-link 
+            v-if="authStore.isStaff"
+            to="/staff/pos" 
+            class="transition-colors hover:text-amber-400 text-amber-400 font-semibold"
+          >
+            Quầy POS
+          </router-link>
+        </nav>
+
+        <!-- Right Side: Auth / User Profile -->
+        <div class="flex items-center gap-4">
+          <template v-if="!authStore.isAuthenticated">
+            <router-link 
+              to="/login"
+              class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-cinema-crimson to-cinema-crimsonHover text-white shadow-md shadow-cinema-crimson/20 hover:brightness-110 active:scale-95 transition-all duration-150"
+            >
+              <User class="w-4 h-4" />
+              Đăng Nhập
+            </router-link>
+          </template>
+
+          <template v-else>
+            <div class="relative flex items-center gap-3">
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cinema-800/80 border border-gray-700/60">
+                <div class="w-7 h-7 rounded-full bg-cinema-gold/20 text-cinema-gold flex items-center justify-center text-xs font-bold uppercase">
+                  {{ authStore.userName.charAt(0) }}
+                </div>
+                <span class="text-xs font-medium text-gray-200 max-w-[120px] truncate">
+                  {{ authStore.userName }}
+                </span>
+              </div>
+
+              <!-- Admin Link if Admin -->
+              <router-link
+                v-if="authStore.isAdmin"
+                to="/admin/dashboard"
+                class="hidden sm:inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition-all font-semibold"
+              >
+                <Shield class="w-3.5 h-3.5" />
+                Quản trị
+              </router-link>
+
+              <!-- Logout Button -->
+              <button 
+                @click="handleLogout"
+                class="p-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-all"
+                title="Đăng xuất"
+              >
+                <LogOut class="w-4 h-4" />
+              </button>
+            </div>
+          </template>
         </div>
       </div>
-    </nav>
+    </header>
 
-    <!-- Nơi chứa Trang Chủ hoặc Đặt vé -->
-    <main>
+    <!-- Page Content -->
+    <main class="flex-grow">
       <router-view />
     </main>
 
+    <!-- Floating Chatbot Component -->
     <Chatbot />
 
-    <!-- Chân trang -->
-    <footer class="bg-dark text-white text-center py-4 mt-5 border-top border-secondary">
-      <p class="mb-0 fw-bold">© 2026 TICKET-AI Cinema. Đồ án Niên luận.</p>
+    <!-- Modern Dark Footer -->
+    <footer class="bg-cinema-900 border-t border-gray-800/80 mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center">
+                <Clapperboard class="w-4 h-4 text-white" />
+              </div>
+              <span class="text-lg font-bold tracking-wider text-white">
+                CINE<span class="text-cinema-crimson">VIE</span>
+              </span>
+            </div>
+            <p class="text-sm text-gray-400 leading-relaxed">
+              Hệ thống đặt vé xem phim trực tuyến hiện đại với công nghệ xử lý ghế theo thời gian thực (Redis Lock + WebSockets) và trợ lý ảo thông minh AI.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="text-xs uppercase tracking-widest text-cinema-gold font-bold mb-3">Tính Năng Cốt Lõi</h4>
+            <ul class="text-sm text-gray-400 space-y-2">
+              <li class="flex items-center gap-2">✓ Khóa ghế tức thì ngăn ngừa Race Condition</li>
+              <li class="flex items-center gap-2">✓ AI Trợ lý CSKH & Lọc Spoiler thông minh</li>
+              <li class="flex items-center gap-2">✓ Đồng bộ bán vé đa kênh Quầy (POS) & Online</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-xs uppercase tracking-widest text-cinema-gold font-bold mb-3">Thông Tin Niên Luận</h4>
+            <p class="text-sm text-gray-400 leading-relaxed">
+              Trường CNTT & TT — Đại học Cần Thơ (CTU).<br />
+              Đề tài: Xây dựng hệ thống đặt vé xem phim trực tuyến.
+            </p>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-800/60 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500">
+          <p>© 2026 CINEVIE. Toàn bộ bản quyền được bảo lưu.</p>
+          <div class="flex gap-4 mt-2 sm:mt-0">
+            <span class="hover:text-gray-400 cursor-pointer">Bảo mật</span>
+            <span class="hover:text-gray-400 cursor-pointer">Điều khoản</span>
+            <span class="hover:text-gray-400 cursor-pointer">Liên hệ</span>
+          </div>
+        </div>
+      </div>
     </footer>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import Chatbot from '../Chatbot.vue';
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../../stores/auth'
+import Chatbot from '../Chatbot.vue'
+import { Clapperboard, User, Shield, LogOut } from 'lucide-vue-next'
 
-const router = useRouter();
-const isLoggedIn = ref(false);
+const router = useRouter()
+const authStore = useAuthStore()
 
-// Kiểm tra xem khách đã đăng nhập chưa khi trang vừa load
-onMounted(() => {
-  isLoggedIn.value = !!localStorage.getItem('token');
-});
-
-// Hàm Đăng xuất
 const handleLogout = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('userRole');
-  isLoggedIn.value = false;
-  alert("Bạn đã đăng xuất thành công!");
-  router.push('/login');
-};
+  authStore.logout()
+  router.push('/login')
+}
 </script>
