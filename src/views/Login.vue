@@ -1,16 +1,16 @@
 <template>
   <div class="min-h-[85vh] flex items-center justify-center px-4 py-12">
-    <div class="w-full max-w-md">
+    <div class="w-full max-w-lg">
       <!-- Top Card Brand -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold shadow-xl shadow-cinema-crimson/25 mb-4">
           <Clapperboard class="w-7 h-7 text-white" />
         </div>
         <h2 class="text-2xl font-black tracking-wide text-white">
-          {{ isRegister ? 'Tạo Tài Khoản Mới' : 'Chào Mừng Trở Lại' }}
+          {{ isRegister ? 'Tạo Tài Khoản Thành Viên' : 'Chào Mừng Trở Lại' }}
         </h2>
         <p class="text-sm text-gray-400 mt-1">
-          {{ isRegister ? 'Đăng ký tài khoản để đặt vé và nhận ưu đãi độc quyền' : 'Đăng nhập vào hệ thống đặt vé CINEVIE' }}
+          {{ isRegister ? 'Đăng ký nhận điểm tích lũy và ưu đãi xem phim độc quyền' : 'Đăng nhập vào hệ thống đặt vé CINEVIE' }}
         </p>
       </div>
 
@@ -37,21 +37,23 @@
         <form @submit.prevent="handleSubmit" class="space-y-4">
           <!-- Full Name (Register only) -->
           <div v-if="isRegister">
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Họ và tên</label>
-            <div class="relative">
-              <input
-                v-model="form.full_name"
-                type="text"
-                required
-                placeholder="Nguyễn Văn A"
-                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
-              />
-            </div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              Họ và tên <span class="text-cinema-crimson">*</span>
+            </label>
+            <input
+              v-model="form.full_name"
+              type="text"
+              required
+              placeholder="Nguyễn Văn A"
+              class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
+            />
           </div>
 
           <!-- Email -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Địa chỉ Email</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              Địa chỉ Email <span class="text-cinema-crimson">*</span>
+            </label>
             <input
               v-model="form.email"
               type="email"
@@ -61,21 +63,50 @@
             />
           </div>
 
-          <!-- Phone (Register only) -->
+          <!-- Phone & Date of Birth (Register only - 2 Columns) -->
+          <div v-if="isRegister" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+                Số điện thoại
+              </label>
+              <input
+                v-model="form.phone"
+                type="tel"
+                placeholder="0912345678"
+                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+                Ngày sinh
+              </label>
+              <input
+                v-model="form.date_of_birth"
+                type="date"
+                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Avatar URL (Register only - Optional) -->
           <div v-if="isRegister">
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Số điện thoại</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              Ảnh đại diện (URL - Tùy chọn)
+            </label>
             <input
-              v-model="form.phone"
-              type="tel"
-              required
-              placeholder="0912345678"
+              v-model="form.avatar_url"
+              type="url"
+              placeholder="https://example.com/my-avatar.jpg"
               class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
             />
           </div>
 
           <!-- Password -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Mật khẩu</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              Mật khẩu <span class="text-cinema-crimson">*</span>
+            </label>
             <input
               v-model="form.password"
               type="password"
@@ -92,7 +123,7 @@
             class="w-full mt-2 py-3 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-[0.99] transition-all shadow-lg shadow-cinema-crimson/25 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
-            <span>{{ isRegister ? 'Hoàn tất Đăng Ký' : 'Đăng Nhập Ngay' }}</span>
+            <span>{{ isRegister ? 'Hoàn Tất Đăng Ký Tài Khoản' : 'Đăng Nhập Ngay' }}</span>
           </button>
         </form>
 
@@ -132,6 +163,8 @@ const form = reactive({
   full_name: '',
   email: '',
   phone: '',
+  date_of_birth: '',
+  avatar_url: '',
   password: ''
 })
 
@@ -150,13 +183,14 @@ const handleSubmit = async () => {
     const res = await authStore.register({
       full_name: form.full_name,
       email: form.email,
-      phone: form.phone,
+      phone: form.phone || null,
+      date_of_birth: form.date_of_birth || null,
+      avatar_url: form.avatar_url || null,
       password: form.password
     })
 
     if (res.success) {
       successMessage.value = 'Đăng ký tài khoản thành công! Tự động đăng nhập...'
-      // Auto login after register
       setTimeout(async () => {
         const loginRes = await authStore.login(form.email, form.password)
         if (loginRes.success) {
@@ -173,7 +207,6 @@ const handleSubmit = async () => {
   } else {
     const res = await authStore.login(form.email, form.password)
     if (res.success) {
-      // Check role - if admin trying to login via customer portal, inform them
       if (res.user.role === 'Admin') {
         router.push('/admin/dashboard')
       } else {

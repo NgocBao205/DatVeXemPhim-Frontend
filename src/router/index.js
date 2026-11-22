@@ -70,6 +70,21 @@ const routes = [
         path: 'showtimes',
         name: 'AdminShowtimes',
         component: () => import('../views/AdminShowtimes.vue')
+      },
+      {
+        path: 'rooms',
+        name: 'AdminRooms',
+        component: () => import('../views/AdminRooms.vue')
+      },
+      {
+        path: 'tickets',
+        name: 'AdminTickets',
+        component: () => import('../views/AdminTickets.vue')
+      },
+      {
+        path: 'users',
+        name: 'AdminUsers',
+        component: () => import('../views/AdminUsers.vue')
       }
     ]
   }

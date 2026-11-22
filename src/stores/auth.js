@@ -15,6 +15,8 @@ export const useAuthStore = defineStore('auth', {
     isAdmin: (state) => state.userRole === 'Admin',
     isStaff: (state) => state.userRole === 'Staff' || state.userRole === 'Admin',
     userName: (state) => state.user?.full_name || 'Khách hàng',
+    userAvatar: (state) => state.user?.avatar_url || null,
+    userPoints: (state) => state.user?.loyalty_points || 0,
   },
 
   actions: {

@@ -21,7 +21,7 @@
           :class="$route.path === '/admin/dashboard' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
         >
           <LayoutDashboard class="w-4 h-4" />
-          Tổng Quan (Thực Tế)
+          Tổng Quan
         </router-link>
 
         <router-link
@@ -39,7 +39,34 @@
           :class="$route.path === '/admin/showtimes' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
         >
           <CalendarClock class="w-4 h-4" />
-          Xếp Suất Chiếu (Bulk)
+          Xếp Suất Chiếu
+        </router-link>
+
+        <router-link
+          to="/admin/rooms"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all"
+          :class="$route.path === '/admin/rooms' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
+        >
+          <DoorOpen class="w-4 h-4" />
+          Phòng Chiếu & Ghế
+        </router-link>
+
+        <router-link
+          to="/admin/tickets"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all"
+          :class="$route.path === '/admin/tickets' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
+        >
+          <Ticket class="w-4 h-4" />
+          Đơn Đặt Vé
+        </router-link>
+
+        <router-link
+          to="/admin/users"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all"
+          :class="$route.path === '/admin/users' ? 'bg-cinema-crimson text-white font-semibold shadow-md shadow-cinema-crimson/20' : 'text-gray-300 hover:bg-gray-800/80 hover:text-white'"
+        >
+          <Users class="w-4 h-4" />
+          Quản Lý Người Dùng
         </router-link>
 
         <router-link
@@ -78,9 +105,9 @@
     <div class="flex-grow flex flex-col overflow-y-auto">
       <header class="h-16 bg-cinema-900/60 backdrop-blur-md border-b border-gray-800 px-8 flex items-center justify-between">
         <h1 class="text-base font-bold text-gray-200">Hệ Thống Quản Trị Rạp Phim CINEVIE</h1>
-        <div class="flex items-center gap-3 text-xs text-gray-400">
-          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          PostgreSQL & Redis Live Sync
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-gray-300 font-medium">Bảng Điều Khiển Trực Tuyến</span>
         </div>
       </header>
 
@@ -99,6 +126,9 @@ import {
   LayoutDashboard, 
   Film, 
   CalendarClock, 
+  DoorOpen, 
+  Ticket, 
+  Users, 
   Home, 
   LogOut 
 } from 'lucide-vue-next'
