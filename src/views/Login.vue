@@ -73,7 +73,9 @@
                 v-model="form.phone"
                 type="tel"
                 placeholder="0912345678"
-                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
+                pattern="^(0|\+84)[3|5|7|8|9][0-9]{8}$"
+                title="Số điện thoại gồm 10 chữ số (VD: 0912345678)"
+                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all font-mono"
               />
             </div>
 
@@ -84,22 +86,9 @@
               <input
                 v-model="form.date_of_birth"
                 type="date"
-                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
+                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all font-mono"
               />
             </div>
-          </div>
-
-          <!-- Avatar URL (Register only - Optional) -->
-          <div v-if="isRegister">
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
-              Ảnh đại diện (URL - Tùy chọn)
-            </label>
-            <input
-              v-model="form.avatar_url"
-              type="url"
-              placeholder="https://example.com/my-avatar.jpg"
-              class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
-            />
           </div>
 
           <!-- Password -->
@@ -111,7 +100,8 @@
               v-model="form.password"
               type="password"
               required
-              placeholder="••••••••"
+              minlength="6"
+              placeholder="Tối thiểu 6 ký tự"
               class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold transition-all"
             />
           </div>
@@ -164,7 +154,6 @@ const form = reactive({
   email: '',
   phone: '',
   date_of_birth: '',
-  avatar_url: '',
   password: ''
 })
 
@@ -179,13 +168,29 @@ const handleSubmit = async () => {
   successMessage.value = ''
   loading.value = true
 
+  // Validation cơ bản phía client
   if (isRegister.value) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(form.email.trim())) {
+      errorMessage.value = 'Địa chỉ email không đúng định dạng (Ví dụ: tenban@gmail.com)'
+      loading.value = false
+      return
+    }
+
+    if (form.phone && form.phone.trim()) {
+      const phoneRegex = /^(0|\+84)[3|5|7|8|9][0-9]{8}$/
+      if (!phoneRegex.test(form.phone.trim())) {
+        errorMessage.value = 'Số điện thoại không đúng chuẩn 10 chữ số (Ví dụ: 0912345678)'
+        loading.value = false
+        return
+      }
+    }
+
     const res = await authStore.register({
       full_name: form.full_name,
       email: form.email,
       phone: form.phone || null,
       date_of_birth: form.date_of_birth || null,
-      avatar_url: form.avatar_url || null,
       password: form.password
     })
 
