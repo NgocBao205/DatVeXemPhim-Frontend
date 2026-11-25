@@ -20,11 +20,11 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    async login(email, password) {
+    async login(email, password, portal = 'client') {
       this.loading = true
       this.error = null
       try {
-        const response = await api.post('/auth/login', { email, password })
+        const response = await api.post('/auth/login', { email, password, portal })
         const { token, user } = response.data
         
         this.token = token
@@ -38,7 +38,11 @@ export const useAuthStore = defineStore('auth', {
         return { success: true, user }
       } catch (err) {
         this.error = err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại.'
-        return { success: false, error: this.error }
+        return { 
+          success: false, 
+          error: this.error,
+          role: err.response?.data?.role || null 
+        }
       } finally {
         this.loading = false
       }

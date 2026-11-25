@@ -17,13 +17,27 @@
         </router-link>
 
         <!-- Navigation Links -->
-        <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
           <router-link 
             to="/" 
             class="transition-colors hover:text-cinema-gold"
             :class="$route.path === '/' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
           >
             Trang Chủ
+          </router-link>
+          <router-link 
+            to="/about" 
+            class="transition-colors hover:text-cinema-gold"
+            :class="$route.path === '/about' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
+          >
+            Giới Thiệu
+          </router-link>
+          <router-link 
+            to="/contact" 
+            class="transition-colors hover:text-cinema-gold"
+            :class="$route.path === '/contact' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
+          >
+            Liên Hệ
           </router-link>
           <router-link 
             v-if="authStore.isAuthenticated"
@@ -55,15 +69,20 @@
           </template>
 
           <template v-else>
-            <div class="relative flex items-center gap-3">
-              <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cinema-800/80 border border-gray-700/60">
-                <div class="w-7 h-7 rounded-full bg-cinema-gold/20 text-cinema-gold flex items-center justify-center text-xs font-bold uppercase">
-                  {{ authStore.userName.charAt(0) }}
+            <div class="relative flex items-center gap-2.5">
+              <router-link
+                to="/profile"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cinema-800/80 border border-gray-700/60 hover:border-cinema-gold/40 transition-colors"
+                title="Xem trang cá nhân"
+              >
+                <div class="w-7 h-7 rounded-full bg-cinema-gold/20 text-cinema-gold flex items-center justify-center text-xs font-bold uppercase overflow-hidden">
+                  <img v-if="authStore.user?.avatar_url" :src="authStore.user.avatar_url" class="w-full h-full object-cover" />
+                  <span v-else>{{ authStore.userName.charAt(0) }}</span>
                 </div>
                 <span class="text-xs font-medium text-gray-200 max-w-[120px] truncate">
                   {{ authStore.userName }}
                 </span>
-              </div>
+              </router-link>
 
               <!-- Admin Link if Admin -->
               <router-link
@@ -90,7 +109,7 @@
     </header>
 
     <!-- Page Content -->
-    <main class="flex-grow">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <router-view />
     </main>
 

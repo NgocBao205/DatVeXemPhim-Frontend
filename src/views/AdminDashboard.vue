@@ -456,9 +456,18 @@ const loadAllData = async () => {
       api.get('/admin/health')
     ])
 
-    stats.value = statsRes.data
-    recentTickets.value = statsRes.data.recent_tickets || []
-    todayShowtimes.value = statsRes.data.today_showtimes || []
+    const data = statsRes.data
+    // Hỗ trợ cả 2 chuẩn naming (camelCase từ backend kpi hoặc snake_case)
+    stats.value = {
+      total_revenue: data.kpi?.totalRevenue ?? data.total_revenue ?? 0,
+      total_tickets: data.kpi?.totalTickets ?? data.total_tickets ?? 0,
+      total_movies: data.kpi?.activeMovies ?? data.total_movies ?? 0,
+      total_users: data.kpi?.totalUsers ?? data.total_users ?? 0,
+      chart_7_days: data.chart7Days || data.chart_7_days || [],
+      movie_revenue: data.movieRevenue || data.movie_revenue || []
+    }
+    recentTickets.value = data.recentTickets || data.recent_tickets || []
+    todayShowtimes.value = data.nextShowtimes || data.today_showtimes || []
     healthData.value = healthRes.data
 
     lastUpdated.value = dayjs().format('HH:mm:ss')
