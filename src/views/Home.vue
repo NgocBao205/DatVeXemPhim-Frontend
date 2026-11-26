@@ -1,85 +1,131 @@
 <template>
   <div class="space-y-16 pb-16">
-    <!-- 1. Hero Carousel Banner Siêu Phẩm Chiếu Rạp (Khắc phục tràn viền & ảnh hiển thị chuẩn điện ảnh) -->
-    <section class="relative overflow-hidden rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl">
-      <div v-if="featuredMovie" class="relative min-h-[460px] sm:min-h-[500px] flex flex-col md:flex-row items-center justify-between p-6 sm:p-10 lg:p-12 gap-8">
-        <!-- Ambient Glow Backlit Background -->
-        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <img 
-            :src="featuredMovie.poster_url" 
-            class="w-full h-full object-cover object-center opacity-25 filter blur-xl scale-125" 
-          />
-          <div class="absolute inset-0 bg-gradient-to-r from-cinema-950 via-cinema-950/85 to-cinema-950/70"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-cinema-950 via-transparent to-transparent"></div>
-        </div>
-
-        <!-- Hero Text Left -->
-        <div class="relative z-10 max-w-xl space-y-4 text-left">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-cinema-crimson text-white shadow-md shadow-cinema-crimson/30 flex items-center gap-1.5">
-              <Flame class="w-3.5 h-3.5 text-cinema-gold animate-bounce" />
-              Phim Hot Trong Tuần
-            </span>
-            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
-              {{ featuredMovie.age_rating || 'P' }}
-            </span>
-            <span class="text-xs text-gray-300 font-mono flex items-center gap-1">
-              <Clock class="w-3.5 h-3.5 text-cinema-gold" />
-              {{ featuredMovie.duration || 120 }} phút
-            </span>
-          </div>
-
-          <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-md">
-            {{ featuredMovie.title }}
-          </h1>
-
-          <div class="flex items-center gap-3 text-xs font-semibold text-gray-300">
-            <span class="text-amber-400 font-bold flex items-center gap-1">
-              ★ {{ featuredMovie.vote_average || '7.5' }}/10 TMDB
-            </span>
-            <span>•</span>
-            <span class="text-gray-300">{{ (featuredMovie.genres || ['Chính Kịch', 'Tình Cảm']).join(', ') }}</span>
-          </div>
-
-          <p class="text-xs sm:text-sm text-gray-300 line-clamp-3 leading-relaxed drop-shadow">
-            {{ featuredMovie.overview || 'Tác phẩm điện ảnh chiếu rạp hấp dẫn đang thu hút đông đảo khán giả đón xem với suất chiếu lấp đầy rạp.' }}
-          </p>
-
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <router-link
-              :to="`/movie/${featuredMovie.id}`"
-              class="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-cinema-crimson/25 flex items-center gap-2"
-            >
-              <Ticket class="w-4 h-4" />
-              Đặt Vé Ngay
-            </router-link>
-            <router-link
-              :to="`/movie/${featuredMovie.id}`"
-              class="px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-gray-200 bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 hover:text-white transition-all flex items-center gap-2"
-            >
-              <Info class="w-4 h-4" />
-              Xem Thông Tin Phim
-            </router-link>
-          </div>
-        </div>
-
-        <!-- Hero Poster Right (Hiển thị rõ nét trọn vẹn cả khung poster thật) -->
-        <div class="relative z-10 shrink-0 hidden md:block">
-          <div class="relative group">
-            <div class="absolute -inset-1 bg-gradient-to-tr from-cinema-crimson to-cinema-gold rounded-2xl blur-md opacity-40 group-hover:opacity-75 transition duration-500"></div>
+    <!-- 1. Hero Banner Slider Trượt Ngang Với Dãy Dấu Chấm Tròn & Nút Chuyển Tiếp -->
+    <section v-if="hotMovies.length > 0" class="relative overflow-hidden rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl">
+      <!-- Container trượt ngang -->
+      <div 
+        class="flex transition-transform duration-700 ease-in-out"
+        :style="{ transform: `translateX(-${currentSlideIndex * 100}%)` }"
+      >
+        <div 
+          v-for="(slideMovie, idx) in hotMovies" 
+          :key="slideMovie.id"
+          class="w-full shrink-0 relative min-h-[460px] sm:min-h-[500px] flex flex-col md:flex-row items-center justify-between p-6 sm:p-10 lg:p-12 gap-8"
+        >
+          <!-- Ambient Glow Backlit Background -->
+          <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <img 
-              :src="featuredMovie.poster_url" 
-              :alt="featuredMovie.title"
-              class="relative w-56 lg:w-64 aspect-[2/3] object-cover rounded-2xl shadow-2xl border border-white/10 transform -rotate-1 group-hover:rotate-0 transition-transform duration-300"
+              :src="slideMovie.poster_url" 
+              class="w-full h-full object-cover object-center opacity-25 filter blur-xl scale-125" 
             />
+            <div class="absolute inset-0 bg-gradient-to-r from-cinema-950 via-cinema-950/85 to-cinema-950/70"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-cinema-950 via-transparent to-transparent"></div>
+          </div>
+
+          <!-- Hero Text Left -->
+          <div class="relative z-10 max-w-xl space-y-4 text-left">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-cinema-crimson text-white shadow-md shadow-cinema-crimson/30 flex items-center gap-1.5">
+                <Flame class="w-3.5 h-3.5 text-cinema-gold animate-bounce" />
+                Phim Hot Trong Tuần ({{ idx + 1 }}/{{ hotMovies.length }})
+              </span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                {{ slideMovie.age_rating || 'P' }}
+              </span>
+              <span class="text-xs text-gray-300 font-mono flex items-center gap-1">
+                <Clock class="w-3.5 h-3.5 text-cinema-gold" />
+                {{ slideMovie.duration || 120 }} phút
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-md">
+              {{ slideMovie.title }}
+            </h1>
+
+            <div class="flex items-center gap-3 text-xs font-semibold text-gray-300">
+              <span class="text-amber-400 font-bold flex items-center gap-1">
+                ★ {{ slideMovie.vote_average || '7.5' }}/10 TMDB
+              </span>
+              <span>•</span>
+              <span class="text-gray-300">{{ (slideMovie.genres || ['Điện Ảnh']).join(', ') }}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-gray-300 line-clamp-3 leading-relaxed drop-shadow min-h-[4rem]">
+              {{ slideMovie.overview || 'Tác phẩm điện ảnh chiếu rạp hấp dẫn đang thu hút đông đảo khán giả đón xem với suất chiếu lấp đầy rạp.' }}
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <router-link
+                :to="`/movie/${slideMovie.id}`"
+                class="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-cinema-crimson/25 flex items-center gap-2"
+              >
+                <Ticket class="w-4 h-4" />
+                Đặt Vé Ngay
+              </router-link>
+              <router-link
+                :to="`/movie/${slideMovie.id}`"
+                class="px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-gray-200 bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 hover:text-white transition-all flex items-center gap-2"
+              >
+                <Info class="w-4 h-4" />
+                Xem Thông Tin Phim
+              </router-link>
+
+              <!-- Nút Thả Tim Phim Trực Tiếp Trên Hero -->
+              <button
+                @click="handleToggleFavorite(slideMovie.id)"
+                class="p-2.5 rounded-xl border transition-all flex items-center justify-center"
+                :class="isFavorited(slideMovie.id) ? 'bg-cinema-crimson/20 border-cinema-crimson text-cinema-crimson shadow-md' : 'bg-gray-800/80 border-gray-700 text-gray-400 hover:text-cinema-crimson hover:bg-gray-700'"
+                title="Thêm vào danh sách yêu thích"
+              >
+                <Heart class="w-4 h-4" :class="{'fill-cinema-crimson': isFavorited(slideMovie.id)}" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Poster Right -->
+          <div class="relative z-10 shrink-0 hidden md:block">
+            <div class="relative group">
+              <div class="absolute -inset-1 bg-gradient-to-tr from-cinema-crimson to-cinema-gold rounded-2xl blur-md opacity-40 group-hover:opacity-75 transition duration-500"></div>
+              <img 
+                :src="slideMovie.poster_url" 
+                :alt="slideMovie.title"
+                class="relative w-56 lg:w-64 aspect-[2/3] object-cover rounded-2xl shadow-2xl border border-white/10 transform -rotate-1 group-hover:rotate-0 transition-all duration-500"
+              />
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Nút Điều Hướng Trái / Phải -->
+      <button 
+        @click="prevSlide"
+        class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-cinema-950/70 border border-gray-700 hover:border-cinema-gold text-white flex items-center justify-center transition-all hover:scale-110"
+      >
+        <ChevronLeft class="w-5 h-5" />
+      </button>
+      <button 
+        @click="nextSlide"
+        class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-cinema-950/70 border border-gray-700 hover:border-cinema-gold text-white flex items-center justify-center transition-all hover:scale-110"
+      >
+        <ChevronRight class="w-5 h-5" />
+      </button>
+
+      <!-- DÃY DẤU CHẤM TRÒN NHỎ Ở CẠNH DƯỚI (SLIDER DOTS) -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 p-1.5 rounded-full bg-cinema-950/80 border border-gray-800 backdrop-blur-md">
+        <button
+          v-for="(m, idx) in hotMovies"
+          :key="'dot-' + m.id"
+          @click="goToSlide(idx)"
+          class="h-2 rounded-full transition-all duration-300"
+          :class="idx === currentSlideIndex ? 'w-6 bg-gradient-to-r from-cinema-crimson to-cinema-gold shadow-sm' : 'w-2 bg-gray-600 hover:bg-gray-400'"
+          :title="`Xem phim: ${m.title}`"
+        ></button>
+      </div>
     </section>
 
-    <!-- 2. Danh Sách Lịch Chiếu Phim Tại Rạp -->
+    <!-- 2. Danh Sách Lịch Chiếu Phim Tại Rạp (Kèm Ô Tìm Kiếm & Phân Trang 12 Phim) -->
     <section class="space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800 pb-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-widest text-cinema-crimson">Khám Phá Rạp CINEVIE</span>
           <h2 class="text-2xl font-black text-white flex items-center gap-2 mt-0.5">
@@ -88,26 +134,49 @@
           </h2>
         </div>
 
-        <!-- Filter tabs: Đang chiếu / Sắp chiếu -->
-        <div class="flex items-center gap-2 bg-cinema-900 p-1.5 rounded-xl border border-gray-800 self-start sm:self-auto">
-          <button
-            @click="activeTab = 'Đang chiếu'"
-            class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-            :class="activeTab === 'Đang chiếu' ? 'bg-cinema-crimson text-white shadow-md' : 'text-gray-400 hover:text-white'"
+        <!-- Search Input & Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Ô Tìm Kiếm Phim & Diễn Viên -->
+          <div class="relative">
+            <input 
+              v-model="searchQuery"
+              type="text"
+              placeholder="Tìm theo tên phim, diễn viên..."
+              class="w-56 sm:w-72 pl-8 pr-3 py-1.5 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-gold transition-all"
+            />
+            <Search class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+          </div>
+
+          <!-- Bộ lọc thể loại (Genre Filter) -->
+          <select 
+            v-model="selectedGenre"
+            class="px-3 py-1.5 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-cinema-gold"
           >
-            Đang Chiếu ({{ nowShowingMovies.length }})
-          </button>
-          <button
-            @click="activeTab = 'Sắp chiếu'"
-            class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-            :class="activeTab === 'Sắp chiếu' ? 'bg-cinema-crimson text-white shadow-md' : 'text-gray-400 hover:text-white'"
-          >
-            Sắp Khởi Chiếu ({{ comingSoonMovies.length }})
-          </button>
+            <option value="">Tất cả thể loại</option>
+            <option v-for="g in availableGenres" :key="g" :value="g">{{ g }}</option>
+          </select>
+
+          <!-- Tabs: Đang chiếu / Sắp chiếu -->
+          <div class="flex items-center gap-1.5 bg-cinema-900 p-1 rounded-xl border border-gray-800">
+            <button
+              @click="switchTab('Đang chiếu')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
+              :class="activeTab === 'Đang chiếu' ? 'bg-cinema-crimson text-white shadow-md' : 'text-gray-400 hover:text-white'"
+            >
+              Đang Chiếu ({{ nowShowingMovies.length }})
+            </button>
+            <button
+              @click="switchTab('Sắp chiếu')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
+              :class="activeTab === 'Sắp chiếu' ? 'bg-cinema-crimson text-white shadow-md' : 'text-gray-400 hover:text-white'"
+            >
+              Sắp Khởi Chiếu ({{ comingSoonMovies.length }})
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Movies Grid Display -->
+      <!-- Movies Grid Display (Tối đa 12 phim mỗi trang) -->
       <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
         <div v-for="i in 4" :key="i" class="animate-pulse space-y-3 bg-cinema-900 p-4 rounded-2xl border border-gray-800">
           <div class="w-full aspect-[2/3] bg-gray-800 rounded-xl"></div>
@@ -116,11 +185,11 @@
         </div>
       </div>
 
-      <div v-else-if="displayMovies.length > 0" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div v-else-if="paginatedMovies.length > 0" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
         <div
-          v-for="movie in displayMovies"
+          v-for="movie in paginatedMovies"
           :key="movie.id"
-          class="group flex flex-col bg-cinema-900 border border-gray-800 rounded-2xl overflow-hidden hover:border-cinema-gold/40 hover:shadow-2xl transition-all duration-300"
+          class="group flex flex-col bg-cinema-900 border border-gray-800 rounded-2xl overflow-hidden hover:border-cinema-gold/40 hover:shadow-2xl transition-all duration-300 relative"
         >
           <!-- Poster Thumbnail -->
           <div class="relative aspect-[2/3] overflow-hidden bg-cinema-950">
@@ -142,6 +211,16 @@
               <Clock class="w-3 h-3 text-cinema-gold" />
               {{ movie.duration || 120 }}'
             </div>
+
+            <!-- Nút Tim Yêu Thích Nổi Trên Poster -->
+            <button
+              @click.stop="handleToggleFavorite(movie.id)"
+              class="absolute bottom-3 right-3 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md border border-white/10 transition-all hover:scale-110 active:scale-90"
+              :class="isFavorited(movie.id) ? 'text-cinema-crimson' : 'text-gray-400 hover:text-white'"
+              title="Thích phim này"
+            >
+              <Heart class="w-4 h-4" :class="{'fill-cinema-crimson text-cinema-crimson': isFavorited(movie.id)}" />
+            </button>
           </div>
 
           <!-- Card Content -->
@@ -180,7 +259,37 @@
 
       <div v-else class="text-center py-16 bg-cinema-900 rounded-2xl border border-gray-800">
         <Film class="w-12 h-12 text-gray-600 mx-auto mb-3" />
-        <h3 class="text-base font-bold text-gray-300">Không có phim trong mục này</h3>
+        <h3 class="text-base font-bold text-gray-300">Không tìm thấy bộ phim nào phù hợp</h3>
+        <p class="text-xs text-gray-500 mt-1">Vui lòng thử tìm kiếm với từ khóa khác</p>
+      </div>
+
+      <!-- THANH PHÂN TRANG (PAGINATION) TỐI ĐA 12 PHIM/TRANG -->
+      <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 pt-4">
+        <button
+          @click="currentPage--"
+          :disabled="currentPage <= 1"
+          class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-800 text-xs text-gray-400 hover:text-white disabled:opacity-40 transition-all"
+        >
+          Trang trước
+        </button>
+
+        <button
+          v-for="p in totalPages"
+          :key="'p-' + p"
+          @click="currentPage = p"
+          class="w-8 h-8 rounded-lg text-xs font-bold transition-all flex items-center justify-center border"
+          :class="p === currentPage ? 'bg-cinema-crimson text-white border-cinema-crimson shadow-md' : 'bg-cinema-900 border-gray-800 text-gray-400 hover:text-white'"
+        >
+          {{ p }}
+        </button>
+
+        <button
+          @click="currentPage++"
+          :disabled="currentPage >= totalPages"
+          class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-800 text-xs text-gray-400 hover:text-white disabled:opacity-40 transition-all"
+        >
+          Trang sau
+        </button>
       </div>
     </section>
 
@@ -224,7 +333,7 @@
       </div>
     </section>
 
-    <!-- 4. Chương Trình Thành Viên CINEVIE Rewards (Xử lý ẩn nút Đăng ký khi đã đăng nhập + Modal Thể Lệ) -->
+    <!-- 4. Chương Trình Thành Viên CINEVIE Rewards -->
     <section class="rounded-3xl bg-gradient-to-r from-cinema-900 via-cinema-850 to-cinema-900 border border-gray-800 p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
       <div class="space-y-4 max-w-xl">
         <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cinema-gold/10 text-cinema-gold border border-cinema-gold/30">
@@ -239,7 +348,6 @@
       </div>
 
       <div class="shrink-0 flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-        <!-- Nếu chưa đăng nhập: Nút Đăng Ký Thành Viên -->
         <router-link
           v-if="!authStore.isAuthenticated"
           to="/login"
@@ -248,7 +356,6 @@
           Đăng Ký Thành Viên Ngay
         </router-link>
 
-        <!-- Nếu đã đăng nhập: Chuyển thành Xem Điểm Của Tôi -->
         <router-link
           v-else
           to="/profile"
@@ -257,7 +364,6 @@
           Ví Điểm Của Tôi ({{ authStore.userPoints }} pts)
         </router-link>
 
-        <!-- Nút Tìm Hiểu Thêm bật Modal Thể Lệ -->
         <button
           @click="showRewardsModal = true"
           class="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-center text-gray-300 bg-gray-800 hover:bg-gray-700 transition-all border border-gray-700 hover:text-white"
@@ -267,7 +373,7 @@
       </div>
     </section>
 
-    <!-- Modal Popup Thể Lệ Tích Điểm CINEVIE REWARDS -->
+    <!-- Modal Popup Thể Lệ Tích Điểm -->
     <div 
       v-if="showRewardsModal" 
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -318,7 +424,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import dayjs from 'dayjs'
@@ -331,17 +437,67 @@ import {
   Tv, 
   Volume2, 
   Armchair,
-  Award
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Heart
 } from 'lucide-vue-next'
 
 const authStore = useAuthStore()
 const movies = ref([])
+const favoriteMovieIds = ref([])
 const loading = ref(true)
 const activeTab = ref('Đang chiếu')
 const showRewardsModal = ref(false)
 
+// Hero Banner Slider State
+const currentSlideIndex = ref(0)
+let sliderTimer = null
+
+// Search & Pagination State (Tối đa 12 phim mỗi trang)
+const searchQuery = ref('')
+const selectedGenre = ref('')
+const currentPage = ref(1)
+const itemsPerPage = 12
+
 const formatDate = (d) => d ? dayjs(d).format('DD/MM/YYYY') : ''
 
+// Danh sách các thể loại phim có sẵn
+const availableGenres = computed(() => {
+  const set = new Set()
+  movies.value.forEach(m => {
+    if (Array.isArray(m.genres)) {
+      m.genres.forEach(g => set.add(g))
+    }
+  })
+  return Array.from(set).sort()
+})
+
+// Danh sách các phim nổi bật làm Hero Banner Slider
+const hotMovies = computed(() => {
+  return movies.value.slice(0, 5)
+})
+
+const currentSlideMovie = computed(() => {
+  return hotMovies.value[currentSlideIndex.value] || movies.value[0] || {}
+})
+
+const nextSlide = () => {
+  if (hotMovies.value.length === 0) return
+  currentSlideIndex.value = (currentSlideIndex.value + 1) % hotMovies.value.length
+}
+
+const prevSlide = () => {
+  if (hotMovies.value.length === 0) return
+  currentSlideIndex.value = (currentSlideIndex.value - 1 + hotMovies.value.length) % hotMovies.value.length
+}
+
+const goToSlide = (idx) => {
+  currentSlideIndex.value = idx
+}
+
+// Movies Filtering
 const nowShowingMovies = computed(() => {
   return movies.value.filter(m => m.status === 'Đang chiếu')
 })
@@ -350,22 +506,92 @@ const comingSoonMovies = computed(() => {
   return movies.value.filter(m => m.status === 'Sắp chiếu')
 })
 
-const displayMovies = computed(() => {
-  return activeTab.value === 'Đang chiếu' ? nowShowingMovies.value : comingSoonMovies.value
+const filteredTabMovies = computed(() => {
+  let baseList = activeTab.value === 'Đang chiếu' ? nowShowingMovies.value : comingSoonMovies.value
+  
+  if (selectedGenre.value) {
+    baseList = baseList.filter(m => Array.isArray(m.genres) && m.genres.includes(selectedGenre.value))
+  }
+
+  if (searchQuery.value.trim()) {
+    const q = searchQuery.value.trim().toLowerCase()
+    baseList = baseList.filter(m => {
+      const matchTitle = m.title && m.title.toLowerCase().includes(q)
+      const matchActors = Array.isArray(m.actors) && m.actors.some(a => a.toLowerCase().includes(q))
+      return matchTitle || matchActors
+    })
+  }
+
+  return baseList
 })
 
-const featuredMovie = computed(() => {
-  return nowShowingMovies.value[0] || movies.value[0] || null
+const totalPages = computed(() => {
+  return Math.ceil(filteredTabMovies.value.length / itemsPerPage) || 1
 })
+
+const paginatedMovies = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage
+  return filteredTabMovies.value.slice(start, start + itemsPerPage)
+})
+
+const switchTab = (tab) => {
+  activeTab.value = tab
+  currentPage.value = 1
+}
+
+// Favorites Functions
+const fetchFavorites = async () => {
+  if (!authStore.isAuthenticated) return
+  try {
+    const res = await api.get('/favorites')
+    const list = res.data?.data || res.data || []
+    favoriteMovieIds.value = list.map(f => f.movie_id)
+  } catch (err) {
+    console.error('Lỗi lấy danh sách yêu thích:', err)
+  }
+}
+
+const isFavorited = (movieId) => {
+  return favoriteMovieIds.value.includes(movieId)
+}
+
+const handleToggleFavorite = async (movieId) => {
+  if (!authStore.isAuthenticated) {
+    alert('Vui lòng đăng nhập để lưu phim vào danh sách yêu thích!')
+    return
+  }
+  try {
+    const res = await api.post(`/favorites/toggle/${movieId}`)
+    if (res.data.is_favorite) {
+      if (!favoriteMovieIds.value.includes(movieId)) {
+        favoriteMovieIds.value.push(movieId)
+      }
+    } else {
+      favoriteMovieIds.value = favoriteMovieIds.value.filter(id => id !== movieId)
+    }
+  } catch (err) {
+    alert(err.response?.data?.message || 'Lỗi thả tim phim')
+  }
+}
 
 onMounted(async () => {
   try {
     const res = await api.get('/movies?all=true')
     movies.value = res.data?.data || res.data || []
+    await fetchFavorites()
+
+    // Khởi động vòng lặp tự động chuyển slide mỗi 6 giây
+    sliderTimer = setInterval(() => {
+      nextSlide()
+    }, 6000)
   } catch (error) {
     console.error('Lỗi lấy danh sách phim:', error)
   } finally {
     loading.value = false
   }
+})
+
+onUnmounted(() => {
+  if (sliderTimer) clearInterval(sliderTimer)
 })
 </script>

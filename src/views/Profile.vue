@@ -102,17 +102,118 @@
         <ArrowRight class="w-4 h-4 text-cinema-gold" />
       </router-link>
     </div>
+
+    <!-- DANH SÁCH PHIM YÊU THÍCH (FAVORITE MOVIES) -->
+    <div class="space-y-4 pt-4 border-t border-gray-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-white flex items-center gap-2">
+            <Heart class="w-5 h-5 text-rose-500 fill-rose-500" />
+            Phim Yêu Thích Của Bạn
+          </h3>
+          <p class="text-xs text-gray-400 mt-0.5">Những bộ phim bạn đã thả tim để theo dõi lịch chiếu và đặt vé nhanh chóng.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold font-mono bg-rose-500/10 text-rose-400 border border-rose-500/30">
+          {{ favorites.length }} Phim
+        </span>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div v-if="loadingFavorites" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div v-for="i in 4" :key="i" class="h-64 rounded-2xl bg-cinema-900 animate-pulse border border-gray-800"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div v-else-if="favorites.length === 0" class="p-8 rounded-2xl bg-cinema-900 border border-gray-800 text-center space-y-3">
+        <Heart class="w-10 h-10 text-gray-600 mx-auto" />
+        <p class="text-sm text-gray-400">Bạn chưa lưu bộ phim nào vào danh sách yêu thích.</p>
+        <router-link to="/" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-cinema-gold border border-cinema-gold/30 hover:bg-cinema-gold/10 transition-all">
+          Khám phá danh sách phim ngay
+        </router-link>
+      </div>
+
+      <!-- Favorites Grid -->
+      <div v-else class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div 
+          v-for="movie in favorites" 
+          :key="movie.movie_id"
+          class="group rounded-2xl bg-cinema-900 border border-gray-800 hover:border-gray-700 overflow-hidden shadow-lg flex flex-col justify-between transition-all"
+        >
+          <div class="relative aspect-[2/3] bg-cinema-950 overflow-hidden">
+            <img 
+              :src="movie.poster_url || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=400'" 
+              :alt="movie.title"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+            <button
+              @click="removeFavorite(movie.movie_id)"
+              title="Bỏ thích phim này"
+              class="absolute top-2.5 right-2.5 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md text-rose-500 hover:text-white hover:bg-rose-600 transition-all shadow-md"
+            >
+              <Trash2 class="w-3.5 h-3.5" />
+            </button>
+            <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-cinema-950/90 text-cinema-gold backdrop-blur-md">
+              ★ {{ movie.rating || 'N/A' }}
+            </div>
+          </div>
+
+          <div class="p-3.5 space-y-2 flex-grow flex flex-col justify-between">
+            <div>
+              <h4 class="font-bold text-white text-xs line-clamp-1 group-hover:text-cinema-gold transition-colors">{{ movie.title }}</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">{{ movie.duration }} phút • {{ movie.genre || 'Điện ảnh' }}</p>
+            </div>
+
+            <router-link 
+              :to="'/movie/' + movie.movie_id"
+              class="w-full mt-2 py-1.5 rounded-lg text-center font-bold text-[11px] uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 transition-all block shadow-sm"
+            >
+              Đặt Vé Ngay
+            </router-link>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import dayjs from 'dayjs'
-import { UserCircle, Award, Ticket, ArrowRight } from 'lucide-vue-next'
+import { UserCircle, Award, Ticket, ArrowRight, Heart, Trash2 } from 'lucide-vue-next'
+import api from '../services/api'
 
 const authStore = useAuthStore()
 const user = computed(() => authStore.user || {})
 
+const favorites = ref([])
+const loadingFavorites = ref(false)
+
 const formatDate = (d) => d ? dayjs(d).format('DD/MM/YYYY') : ''
+
+const loadFavorites = async () => {
+  if (!authStore.user) return
+  loadingFavorites.value = true
+  try {
+    const res = await api.get('/favorites')
+    favorites.value = res.data?.data || res.data || []
+  } catch (err) {
+    console.error('Lỗi tải danh sách yêu thích:', err)
+  } finally {
+    loadingFavorites.value = false
+  }
+}
+
+const removeFavorite = async (movieId) => {
+  try {
+    await api.post(`/favorites/toggle/${movieId}`)
+    favorites.value = favorites.value.filter(m => m.movie_id !== movieId)
+  } catch (err) {
+    console.error('Lỗi hủy yêu thích phim:', err)
+  }
+}
+
+onMounted(() => {
+  loadFavorites()
+})
 </script>

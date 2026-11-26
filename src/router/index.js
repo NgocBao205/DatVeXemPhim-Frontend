@@ -108,7 +108,15 @@ const routes = [
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+  // Tự động cuộn lên đầu trang mỗi khi chuyển route (Khắc phục Scroll Position Persistence)
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    } else {
+      return { top: 0, behavior: 'smooth' }
+    }
+  }
 })
 
 // Navigation Guard

@@ -56,6 +56,16 @@
       </div>
 
       <form @submit.prevent="handleSubmitMessage" class="space-y-4 text-xs">
+        <!-- Thông báo kết quả gửi mail -->
+        <div 
+          v-if="notification" 
+          :class="notification.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'"
+          class="p-4 rounded-xl border flex items-start gap-3"
+        >
+          <component :is="notification.type === 'success' ? CheckCircle2 : AlertCircle" class="w-5 h-5 shrink-0 mt-0.5" />
+          <p class="leading-relaxed">{{ notification.text }}</p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block font-bold uppercase text-gray-300 mb-1.5">Họ và Tên</label>
@@ -119,10 +129,12 @@
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
-import { MapPin, Phone, Mail, Send } from 'lucide-vue-next'
+import { MapPin, Phone, Mail, Send, CheckCircle2, AlertCircle } from 'lucide-vue-next'
+import api from '../services/api'
 
 const authStore = useAuthStore()
 const sending = ref(false)
+const notification = ref(null)
 
 const contactForm = reactive({
   name: '',
@@ -139,12 +151,29 @@ onMounted(() => {
   }
 })
 
-const handleSubmitMessage = () => {
+const handleSubmitMessage = async () => {
   sending.value = true
-  setTimeout(() => {
-    alert(`Cảm ơn bạn ${contactForm.name}! Ban quản trị CINEVIE đã tiếp nhận lời nhắn và sẽ phản hồi qua email ${contactForm.email} trong thời gian sớm nhất.`)
+  notification.value = null
+  try {
+    const res = await api.post('/auth/contact', {
+      name: contactForm.name,
+      email: contactForm.email,
+      topic: contactForm.topic,
+      message: contactForm.message
+    })
+    notification.value = {
+      type: 'success',
+      text: res.data?.message || 'Lời nhắn của bạn đã được gửi trực tiếp đến cinemavnam@gmail.com thành công!'
+    }
     contactForm.message = ''
+  } catch (error) {
+    console.error('Contact submit error:', error)
+    notification.value = {
+      type: 'error',
+      text: error.response?.data?.message || 'Không thể gửi email lúc này. Vui lòng thử lại sau.'
+    }
+  } finally {
     sending.value = false
-  }, 800)
+  }
 }
 </script>
