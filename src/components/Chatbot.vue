@@ -43,10 +43,22 @@
           :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'"
         >
           <div 
-            class="max-w-[80%] rounded-2xl p-3 leading-relaxed"
+            class="max-w-[85%] rounded-2xl p-3 leading-relaxed space-y-2"
             :class="msg.sender === 'user' ? 'bg-cinema-crimson text-white rounded-br-none shadow-md' : 'bg-gray-800/90 text-gray-200 rounded-bl-none border border-gray-700/60'"
           >
-            {{ msg.text }}
+            <div class="whitespace-pre-line">{{ stripLinks(msg.text) }}</div>
+            <!-- Nút điều hướng nhanh tới Phim / Suất chiếu -->
+            <div v-if="msg.sender === 'bot' && extractLinks(msg.text).length > 0" class="flex flex-wrap gap-1.5 pt-1">
+              <button
+                v-for="(lnk, lIdx) in extractLinks(msg.text)"
+                :key="lIdx"
+                @click="navigateTo(lnk.url)"
+                class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-cinema-crimson to-cinema-gold text-white font-bold text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm flex items-center gap-1"
+              >
+                <span>{{ lnk.label }}</span>
+                <span>→</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -81,8 +93,32 @@
 
 <script setup>
 import { ref, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import api from '../services/api'
 import { Bot, X, Send, Loader2 } from 'lucide-vue-next'
+
+const router = useRouter()
+
+const extractLinks = (text) => {
+  if (!text) return []
+  const regex = /\[([^\]]+)\]\((\/(?:movie|booking)\/\d+)\)/g
+  const links = []
+  let match
+  while ((match = regex.exec(text)) !== null) {
+    links.push({ label: match[1], url: match[2] })
+  }
+  return links
+}
+
+const stripLinks = (text) => {
+  if (!text) return ''
+  return text.replace(/\[([^\]]+)\]\((\/(?:movie|booking)\/\d+)\)/g, '$1').trim()
+}
+
+const navigateTo = (url) => {
+  isOpen.value = false
+  router.push(url)
+}
 
 const isOpen = ref(false)
 const loading = ref(false)

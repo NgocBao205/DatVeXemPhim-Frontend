@@ -517,7 +517,10 @@ const totalAmount = computed(() => selectedSeats.value.reduce((sum, s) => sum + 
 const cashChange = computed(() => (Number(cashGiven.value) || 0) - totalAmount.value)
 
 const posVietQRUrl = computed(() => {
-  return `https://img.vietqr.io/image/VCB-1040346083-compact2.png?amount=${totalAmount.value}&addInfo=POS${selectedShowtime.value?.id || ''}&accountName=${encodeURIComponent('TRAN NGOC BAO')}`
+  const bankId = import.meta.env.VITE_VIETQR_BANK_ID || 'VCB'
+  const accNo = import.meta.env.VITE_VIETQR_ACCOUNT_NO || ''
+  const accName = import.meta.env.VITE_VIETQR_ACCOUNT_NAME || 'RAP CHIEU PHIM CINEVIE'
+  return `https://img.vietqr.io/image/${bankId}-${accNo}-compact2.png?amount=${totalAmount.value}&addInfo=POS${selectedShowtime.value?.id || ''}&accountName=${encodeURIComponent(accName)}`
 })
 
 const openPosPaymentModal = () => {
