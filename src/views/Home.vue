@@ -391,7 +391,7 @@
           <div class="p-3.5 rounded-2xl bg-cinema-950 border border-gray-800 space-y-1">
             <div class="font-bold text-white text-sm">1. Quy Tắc Tích Lũy Điểm Thưởng:</div>
             <p class="text-[11px] text-gray-400">
-              Mỗi khi đặt vé xem phim thành công qua cổng thanh toán Online hoặc mua vé tại Quầy (POS), bạn sẽ nhận ngay <b class="text-cinema-gold">1.000 điểm</b> cho mỗi vé trong đơn hàng.
+              Mỗi khi đặt vé xem phim thành công qua cổng thanh toán Online, bạn sẽ nhận ngay <b class="text-cinema-gold">1 điểm</b> cho mỗi <b class="text-cinema-gold">100đ</b> trong giá trị đơn đặt vé.
             </p>
           </div>
 
@@ -400,7 +400,7 @@
             <p class="text-[11px] text-gray-400">
               • Tỷ lệ quy đổi: <b class="text-cinema-gold">1 Điểm = 1 VNĐ</b>.<br />
               • Khi thanh toán các lần đặt vé tiếp theo, bạn có quyền chọn trừ trực tiếp số điểm hiện có vào hóa đơn tiền vé.<br />
-              • Điểm thưởng không giới hạn thời gian hết hạn trong năm phát sinh giao dịch.
+              • Điểm thưởng có thể giúp giảm tối đa 30% giá trị đơn đặt vé.
             </p>
           </div>
 

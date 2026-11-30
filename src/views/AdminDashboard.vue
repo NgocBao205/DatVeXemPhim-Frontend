@@ -284,7 +284,7 @@
         <!-- Python AI -->
         <div class="p-3.5 rounded-xl bg-cinema-950/80 border border-gray-800 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-gray-200">Python AI (Groq SDK)</span>
+            <span class="text-xs font-bold text-gray-200">Python AI (Gemini)</span>
             <span 
               class="w-2 h-2 rounded-full"
               :class="healthData.services?.ai_service?.status === 'up' ? 'bg-emerald-400 shadow-sm shadow-emerald-400' : 'bg-amber-400'"

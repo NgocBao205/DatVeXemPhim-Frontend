@@ -112,30 +112,55 @@
     <!-- THANH BOTTOM TỔNG HỢP VÉ & XÁC NHẬN GIỮ GHẾ -->
     <div 
       v-if="selectedSeats.length > 0 && !isLockedPhase"
-      class="sticky bottom-6 z-30 max-w-3xl mx-auto bg-cinema-900/95 backdrop-blur-xl border border-gray-700/80 rounded-2xl p-5 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300"
+      class="sticky bottom-6 z-30 max-w-3xl mx-auto bg-cinema-900/95 backdrop-blur-xl border border-gray-700/80 rounded-2xl p-5 shadow-2xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300"
     >
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-400 font-medium">Ghế đã chọn:</span>
-          <span class="text-sm font-black text-cinema-gold tracking-wider">
-            {{ selectedSeatNames.join(', ') }}
-          </span>
-          <span class="text-xs text-gray-400 font-mono">({{ selectedSeats.length }} ghế)</span>
-        </div>
-        <div class="text-lg font-black text-white mt-0.5">
-          Tạm tính: <span class="text-cinema-crimson">{{ formatVND(totalPrice) }}</span>
-        </div>
+      <!-- Tùy chọn dùng điểm tích lũy CINEVIE Rewards -->
+      <div v-if="authStore.isAuthenticated && availablePoints > 0" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-cinema-950/80 border border-amber-500/20 text-xs">
+        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+          <input 
+            type="checkbox" 
+            v-model="usePoints"
+            class="w-4 h-4 rounded accent-cinema-gold cursor-pointer"
+          />
+          <div>
+            <span class="font-bold text-cinema-gold">Dùng điểm tích lũy CINEVIE Rewards</span>
+            <span class="text-gray-400 block text-[11px]">
+              Hiện có: <b class="text-white font-mono">{{ availablePoints.toLocaleString('vi-VN') }}</b> điểm • Tối đa 30% hóa đơn (-{{ formatVND(maxUsablePoints) }})
+            </span>
+          </div>
+        </label>
+        <span v-if="usePoints" class="font-mono font-bold text-emerald-400 shrink-0">
+          -{{ formatVND(maxUsablePoints) }}
+        </span>
       </div>
 
-      <button
-        @click="confirmAndLockSeats"
-        :disabled="actionLoading"
-        class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-cinema-crimson/25 flex items-center justify-center gap-2 shrink-0 disabled:opacity-50"
-      >
-        <Loader2 v-if="actionLoading" class="w-4 h-4 animate-spin" />
-        <Lock v-else class="w-4 h-4" />
-        <span>{{ actionLoading ? 'Đang khóa ghế...' : 'Xác Nhận Giữ Ghế & Thanh Toán' }}</span>
-      </button>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-400 font-medium">Ghế đã chọn:</span>
+            <span class="text-sm font-black text-cinema-gold tracking-wider">
+              {{ selectedSeatNames.join(', ') }}
+            </span>
+            <span class="text-xs text-gray-400 font-mono">({{ selectedSeats.length }} ghế)</span>
+          </div>
+          <div class="text-lg font-black text-white mt-0.5 flex items-center gap-2">
+            <span>Thanh toán: <span class="text-cinema-crimson">{{ formatVND(finalPrice) }}</span></span>
+            <span v-if="usePoints && maxUsablePoints > 0" class="text-xs text-gray-500 line-through font-normal">
+              {{ formatVND(totalPrice) }}
+            </span>
+          </div>
+        </div>
+
+        <button
+          @click="confirmAndLockSeats"
+          :disabled="actionLoading"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-cinema-crimson/25 flex items-center justify-center gap-2 shrink-0 disabled:opacity-50"
+        >
+          <Loader2 v-if="actionLoading" class="w-4 h-4 animate-spin" />
+          <Lock v-else class="w-4 h-4" />
+          <span>{{ actionLoading ? 'Đang khóa ghế...' : 'Xác Nhận Giữ Ghế & Thanh Toán' }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- POPUP MODAL THANH TOÁN VIETQR CHUẨN NAPAS 247 -->
@@ -219,9 +244,13 @@
             <span>Phòng chiếu & Ghế:</span>
             <b class="text-cinema-gold">{{ showtimeDetails?.room_name }} ({{ selectedSeatNames.join(', ') }})</b>
           </div>
+          <div v-if="paymentData?.points_used > 0" class="flex justify-between text-gray-400">
+            <span>Giảm giá từ điểm thưởng:</span>
+            <b class="text-amber-400">-{{ formatVND(paymentData.points_used) }}</b>
+          </div>
           <div class="flex justify-between text-gray-400">
-            <span>Điểm tích lũy nhận được:</span>
-            <b class="text-emerald-400">+{{ Math.floor(totalPrice / 1000) }} Điểm CINEVIE Rewards</b>
+            <span>Điểm tích lũy nhận được (100đ = 1đ):</span>
+            <b class="text-emerald-400">+{{ Math.floor((paymentData?.final_amount ?? finalPrice) / 100) }} Điểm CINEVIE Rewards</b>
           </div>
         </div>
 
@@ -287,6 +316,7 @@ const selectedSeats = ref([]) // Mảng các object Seat { id, row_letter, seat_
 const isLockedPhase = ref(false) // Đã bấm xác nhận khóa ghế
 const showPaymentModal = ref(false)
 const paymentData = ref(null)
+const usePoints = ref(false)
 
 // Countdown Timer 5 phút
 const remainingSeconds = ref(300)
@@ -338,6 +368,10 @@ const getSeatPrice = (seat) => {
 const totalPrice = computed(() => {
   return selectedSeats.value.reduce((total, s) => total + getSeatPrice(s), 0)
 })
+
+const availablePoints = computed(() => Number(authStore.user?.loyalty_points || 0))
+const maxUsablePoints = computed(() => Math.min(availablePoints.value, Math.floor(totalPrice.value * 0.3)))
+const finalPrice = computed(() => usePoints.value ? Math.max(0, totalPrice.value - maxUsablePoints.value) : totalPrice.value)
 
 // Kiểm tra ghế đã bán hoặc đang bị người khác khóa
 const isSeatBookedOrLocked = (seatId) => {
@@ -398,11 +432,12 @@ const confirmAndLockSeats = async () => {
       seat_ids: seatIds
     })
 
-    // 2. Tạo thông tin thanh toán VietQR
+    // 2. Tạo thông tin thanh toán VietQR (kèm tùy chọn dùng điểm)
     const paymentRes = await api.post('/payment/create-url', {
       showtime_id: showtimeId,
       seat_ids: seatIds,
-      payment_method: 'VietQR'
+      payment_method: 'VietQR',
+      use_points: usePoints.value
     })
 
     paymentData.value = paymentRes.data
@@ -459,6 +494,12 @@ const handleSimulateSuccessfulPayment = async () => {
   try {
     const res = await api.post('/payment/webhook', paymentData.value.mock_webhook_data)
     if (timerInterval) clearInterval(timerInterval)
+
+    // Đồng bộ lại điểm tích lũy mới nhất vào authStore & localStorage
+    if (res.data.new_loyalty_points !== null && res.data.new_loyalty_points !== undefined && authStore.user) {
+      authStore.user.loyalty_points = res.data.new_loyalty_points
+      localStorage.setItem('user', JSON.stringify(authStore.user))
+    }
 
     alert(`🎉 ĐẶT VÉ VÀ THANH TOÁN THÀNH CÔNG!\n\nMã đơn vé: ${res.data.booking_code}\nGhế: ${selectedSeatNames.value.join(', ')}\nSố tiền: ${formatVND(paymentData.value.bank_info?.amount)}\nBạn nhận được: +${res.data.points_earned} Điểm tích lũy!`)
 

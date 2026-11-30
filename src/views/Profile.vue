@@ -11,14 +11,40 @@
 
     <!-- Profile Overview Card -->
     <div class="p-6 sm:p-8 rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl flex flex-col sm:flex-row items-center sm:items-start gap-6">
-      <!-- Avatar with initials or photo -->
-      <div class="w-24 h-24 rounded-2xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold p-1 shadow-xl shrink-0">
-        <div class="w-full h-full rounded-2xl bg-cinema-950 flex items-center justify-center overflow-hidden">
-          <img v-if="user.avatar_url" :src="user.avatar_url" class="w-full h-full object-cover" />
-          <span v-else class="text-3xl font-black text-cinema-gold uppercase">
-            {{ (user.full_name || 'U').charAt(0) }}
-          </span>
+      <!-- Avatar with initials or photo + Upload Button -->
+      <div class="relative group w-24 h-24 shrink-0">
+        <div class="w-full h-full rounded-2xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold p-1 shadow-xl">
+          <div class="w-full h-full rounded-2xl bg-cinema-950 flex items-center justify-center overflow-hidden relative">
+            <img v-if="user.avatar_url" :src="user.avatar_url" class="w-full h-full object-cover" />
+            <span v-else class="text-3xl font-black text-cinema-gold uppercase">
+              {{ (user.full_name || 'U').charAt(0) }}
+            </span>
+
+            <!-- Loading overlay khi đang upload -->
+            <div v-if="uploadingAvatar" class="absolute inset-0 bg-black/70 flex items-center justify-center">
+              <Loader2 class="w-6 h-6 text-cinema-gold animate-spin" />
+            </div>
+          </div>
         </div>
+
+        <!-- Input file ẩn -->
+        <input
+          ref="avatarInput"
+          type="file"
+          accept="image/png, image/jpeg, image/webp"
+          class="hidden"
+          @change="handleAvatarChange"
+        />
+
+        <!-- Nút Camera nổi ở góc dưới phải -->
+        <button
+          @click="triggerAvatarUpload"
+          :disabled="uploadingAvatar"
+          title="Đổi ảnh đại diện"
+          class="absolute -bottom-1.5 -right-1.5 p-2 rounded-xl bg-cinema-900 hover:bg-cinema-800 border border-gray-700 hover:border-cinema-gold text-gray-300 hover:text-cinema-gold shadow-lg transition-all active:scale-90"
+        >
+          <Camera class="w-3.5 h-3.5" />
+        </button>
       </div>
 
       <!-- Info Details -->
@@ -28,15 +54,24 @@
             <h2 class="text-xl font-black text-white">{{ user.full_name }}</h2>
             <p class="text-xs text-gray-400 font-mono">{{ user.email }}</p>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider self-center sm:self-auto"
-            :class="{
-              'bg-amber-500/10 text-amber-400 border border-amber-500/30': user.role === 'Admin',
-              'bg-blue-500/10 text-blue-400 border border-blue-500/30': user.role === 'Staff',
-              'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30': user.role === 'Customer'
-            }"
-          >
-            Hạng: {{ user.role || 'Customer' }}
-          </span>
+          <div class="flex items-center gap-2 self-center sm:self-auto">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+              :class="{
+                'bg-amber-500/10 text-amber-400 border border-amber-500/30': user.role === 'Admin',
+                'bg-blue-500/10 text-blue-400 border border-blue-500/30': user.role === 'Staff',
+                'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30': user.role === 'Customer'
+              }"
+            >
+              Hạng: {{ user.role || 'Customer' }}
+            </span>
+            <button
+              @click="openEditModal"
+              title="Chỉnh sửa thông tin & Đổi mật khẩu"
+              class="p-2 rounded-xl bg-cinema-950 hover:bg-gray-800 border border-gray-700 hover:border-cinema-gold text-gray-300 hover:text-cinema-gold transition-all active:scale-95"
+            >
+              <Pencil class="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
@@ -101,6 +136,90 @@
         <span>Trung Tâm Hỗ Trợ Rạp</span>
         <ArrowRight class="w-4 h-4 text-cinema-gold" />
       </router-link>
+    </div>
+
+    <!-- POPUP MODAL CHỈNH SỬA THÔNG TIN & ĐỔI MẬT KHẨU -->
+    <div v-if="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cinema-950/85 backdrop-blur-md">
+      <div class="bg-cinema-900 border border-gray-800 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl relative">
+        <button @click="showEditModal = false" class="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-800">
+          <X class="w-5 h-5" />
+        </button>
+
+        <div class="border-b border-gray-800 pb-3">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-cinema-gold">Cài Đặt Tài Khoản</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Quản Lý Hồ Sơ & Bảo Mật</h3>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 gap-2 bg-cinema-950 p-1 rounded-xl border border-gray-800 text-xs">
+          <button
+            @click="editModalTab = 'profile'"
+            :class="editModalTab === 'profile' ? 'bg-cinema-crimson text-white shadow-md' : 'text-gray-400 hover:text-white'"
+            class="py-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5"
+          >
+            <UserCog class="w-3.5 h-3.5" />
+            <span>Thông Tin</span>
+          </button>
+          <button
+            @click="editModalTab = 'password'"
+            :class="editModalTab === 'password' ? 'bg-cinema-crimson text-white shadow-md' : 'text-gray-400 hover:text-white'"
+            class="py-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5"
+          >
+            <KeyRound class="w-3.5 h-3.5" />
+            <span>Đổi Mật Khẩu</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Chỉnh sửa thông tin -->
+        <div v-if="editModalTab === 'profile'" class="space-y-4">
+          <div v-if="profileMsg" :class="profileMsg.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'" class="p-3 rounded-xl border text-xs">
+            {{ profileMsg.text }}
+          </div>
+
+          <form @submit.prevent="handleUpdateProfile" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-gray-400 mb-1">Họ và tên</label>
+              <input v-model="profileForm.full_name" type="text" required minlength="2" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-950 border border-gray-700 text-white focus:outline-none focus:border-cinema-gold" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-400 mb-1">Số điện thoại</label>
+              <input v-model="profileForm.phone" type="tel" placeholder="0912345678" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-950 border border-gray-700 text-white font-mono focus:outline-none focus:border-cinema-gold" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-400 mb-1">Ngày sinh</label>
+              <input v-model="profileForm.date_of_birth" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-950 border border-gray-700 text-white font-mono focus:outline-none focus:border-cinema-gold" />
+            </div>
+            <button type="submit" :disabled="savingProfile" class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all disabled:opacity-50">
+              {{ savingProfile ? 'Đang lưu...' : 'Lưu Thay Đổi' }}
+            </button>
+          </form>
+        </div>
+
+        <!-- Tab 2: Đổi mật khẩu -->
+        <div v-else class="space-y-4">
+          <div v-if="pwdMsg" :class="pwdMsg.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'" class="p-3 rounded-xl border text-xs">
+            {{ pwdMsg.text }}
+          </div>
+
+          <form @submit.prevent="handleChangePassword" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-gray-400 mb-1">Mật khẩu hiện tại</label>
+              <input v-model="pwdForm.current_password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-950 border border-gray-700 text-white focus:outline-none focus:border-cinema-gold" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-400 mb-1">Mật khẩu mới (≥8 ký tự & có ký tự đặc biệt)</label>
+              <input v-model="pwdForm.new_password" type="password" required minlength="8" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-950 border border-gray-700 text-white focus:outline-none focus:border-cinema-gold" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-400 mb-1">Xác nhận mật khẩu mới</label>
+              <input v-model="pwdForm.confirm_password" type="password" required minlength="8" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-950 border border-gray-700 text-white focus:outline-none focus:border-cinema-gold" />
+            </div>
+            <button type="submit" :disabled="savingPwd" class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50">
+              {{ savingPwd ? 'Đang cập nhật...' : 'Xác Nhận Đổi Mật Khẩu' }}
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
 
     <!-- DANH SÁCH PHIM YÊU THÍCH (FAVORITE MOVIES) -->
@@ -177,17 +296,45 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import dayjs from 'dayjs'
-import { UserCircle, Award, Ticket, ArrowRight, Heart, Trash2 } from 'lucide-vue-next'
+import { UserCircle, Award, Ticket, ArrowRight, Heart, Trash2, UserCog, KeyRound, Pencil, X, Camera, Loader2 } from 'lucide-vue-next'
 import api from '../services/api'
 
 const authStore = useAuthStore()
 const user = computed(() => authStore.user || {})
 
+const showEditModal = ref(false)
+const editModalTab = ref('profile')
+
+const openEditModal = () => {
+  profileMsg.value = null
+  pwdMsg.value = null
+  editModalTab.value = 'profile'
+  showEditModal.value = true
+}
+
 const favorites = ref([])
 const loadingFavorites = ref(false)
+
+// Profile Edit State
+const savingProfile = ref(false)
+const profileMsg = ref(null)
+const profileForm = reactive({
+  full_name: '',
+  phone: '',
+  date_of_birth: ''
+})
+
+// Change Password State
+const savingPwd = ref(false)
+const pwdMsg = ref(null)
+const pwdForm = reactive({
+  current_password: '',
+  new_password: '',
+  confirm_password: ''
+})
 
 const formatDate = (d) => d ? dayjs(d).format('DD/MM/YYYY') : ''
 
@@ -213,7 +360,112 @@ const removeFavorite = async (movieId) => {
   }
 }
 
+const handleUpdateProfile = async () => {
+  savingProfile.value = true
+  profileMsg.value = null
+  try {
+    const res = await api.put('/auth/profile', profileForm)
+    if (res.data?.user) {
+      authStore.user = res.data.user
+      localStorage.setItem('user', JSON.stringify(res.data.user))
+    }
+    profileMsg.value = { type: 'success', text: res.data?.message || 'Cập nhật thành công!' }
+  } catch (err) {
+    profileMsg.value = { type: 'error', text: err.response?.data?.message || 'Lỗi cập nhật thông tin!' }
+  } finally {
+    savingProfile.value = false
+  }
+}
+
+const handleChangePassword = async () => {
+  pwdMsg.value = null
+  if (pwdForm.new_password !== pwdForm.confirm_password) {
+    pwdMsg.value = { type: 'error', text: 'Mật khẩu xác nhận không khớp!' }
+    return
+  }
+  savingPwd.value = true
+  try {
+    const res = await api.put('/auth/change-password', {
+      current_password: pwdForm.current_password,
+      new_password: pwdForm.new_password
+    })
+    pwdMsg.value = { type: 'success', text: res.data?.message || 'Đổi mật khẩu thành công!' }
+    pwdForm.current_password = ''
+    pwdForm.new_password = ''
+    pwdForm.confirm_password = ''
+  } catch (err) {
+    pwdMsg.value = { type: 'error', text: err.response?.data?.message || 'Lỗi đổi mật khẩu!' }
+  } finally {
+    savingPwd.value = false
+  }
+}
+
+const avatarInput = ref(null)
+const uploadingAvatar = ref(false)
+
+const triggerAvatarUpload = () => {
+  if (avatarInput.value) avatarInput.value.click()
+}
+
+const handleAvatarChange = async (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert('Ảnh đại diện không được vượt quá 2MB!')
+    return
+  }
+
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+
+  if (!cloudName || !uploadPreset) {
+    alert('Chưa cấu hình VITE_CLOUDINARY_CLOUD_NAME hoặc VITE_CLOUDINARY_UPLOAD_PRESET trong file frontend-vue/.env!')
+    return
+  }
+
+  uploadingAvatar.value = true
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('upload_preset', uploadPreset)
+
+    // 1. Upload trực tiếp lên Cloudinary
+    const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: 'POST',
+      body: formData
+    })
+    const cloudData = await cloudRes.json()
+
+    if (!cloudRes.ok || !cloudData.secure_url) {
+      throw new Error(cloudData.error?.message || 'Upload lên Cloudinary thất bại')
+    }
+
+    // 2. Lưu URL công khai vào PostgreSQL qua Backend
+    const res = await api.put('/auth/avatar', {
+      avatar_url: cloudData.secure_url
+    })
+
+    if (res.data?.user) {
+      authStore.user = res.data.user
+      localStorage.setItem('user', JSON.stringify(res.data.user))
+    }
+    alert('✅ Cập nhật ảnh đại diện thành công!')
+  } catch (err) {
+    console.error('Lỗi upload avatar:', err)
+    alert('Lỗi khi tải ảnh lên: ' + (err.message || 'Vui lòng thử lại'))
+  } finally {
+    uploadingAvatar.value = false
+    event.target.value = ''
+  }
+}
+
 onMounted(() => {
+  if (authStore.user) {
+    profileForm.full_name = authStore.user.full_name || ''
+    profileForm.phone = authStore.user.phone || ''
+    profileForm.date_of_birth = authStore.user.date_of_birth ? dayjs(authStore.user.date_of_birth).format('YYYY-MM-DD') : ''
+  }
   loadFavorites()
 })
 </script>
