@@ -48,7 +48,7 @@
           >
             <div class="whitespace-pre-line">{{ stripLinks(msg.text) }}</div>
             <!-- Nút điều hướng nhanh tới Phim / Suất chiếu -->
-            <div v-if="msg.sender === 'bot' && extractLinks(msg.text).length > 0" class="flex flex-wrap gap-1.5 pt-1">
+            <div v-if="msg.sender === 'ai' && extractLinks(msg.text).length > 0" class="flex flex-wrap gap-1.5 pt-1">
               <button
                 v-for="(lnk, lIdx) in extractLinks(msg.text)"
                 :key="lIdx"
@@ -99,11 +99,13 @@ import { Bot, X, Send, Loader2 } from 'lucide-vue-next'
 
 const router = useRouter()
 
+const LINK_REGEX = /\[([^\]]+)\]\s*\((\/(?:movie|booking)\/[^\s)]+)\)/g
+
 const extractLinks = (text) => {
   if (!text) return []
-  const regex = /\[([^\]]+)\]\((\/(?:movie|booking)\/\d+)\)/g
   const links = []
   let match
+  const regex = new RegExp(LINK_REGEX.source, 'g')
   while ((match = regex.exec(text)) !== null) {
     links.push({ label: match[1], url: match[2] })
   }
@@ -112,7 +114,11 @@ const extractLinks = (text) => {
 
 const stripLinks = (text) => {
   if (!text) return ''
-  return text.replace(/\[([^\]]+)\]\((\/(?:movie|booking)\/\d+)\)/g, '$1').trim()
+  return text
+    .replace(LINK_REGEX, '$1')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/^\s*\*\s+/gm, '- ')
+    .trim()
 }
 
 const navigateTo = (url) => {
@@ -144,13 +150,25 @@ const sendMessage = async () => {
   const query = inputMessage.value.trim()
   if (!query) return
 
+  // Lấy tối đa 6 tin nhắn lịch sử trước đó (bỏ qua câu chào mặc định đầu tiên)
+  const history = messages.value
+    .slice(1)
+    .slice(-6)
+    .map((m) => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      content: m.text
+    }))
+
   messages.value.push({ sender: 'user', text: query })
   inputMessage.value = ''
   loading.value = true
   scrollToBottom()
 
   try {
-    const res = await api.post('/chat', { question: query })
+    const res = await api.post('/chat', { 
+      question: query,
+      history: history 
+    })
     messages.value.push({ sender: 'ai', text: res.data?.answer || 'Xin lỗi, tôi chưa có thông tin về nội dung này.' })
   } catch (error) {
     messages.value.push({ sender: 'ai', text: 'Hệ thống AI hiện đang bận hoặc quá tải. Vui lòng thử lại sau.' })

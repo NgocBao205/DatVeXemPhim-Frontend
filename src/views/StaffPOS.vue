@@ -10,8 +10,17 @@
         </h1>
       </div>
 
-      <!-- Tab Switcher: Bán Vé Tại Quầy vs Soát Vé Vào Rạp -->
-      <div class="flex items-center gap-2 bg-cinema-900 p-1.5 rounded-2xl border border-gray-800">
+      <!-- Tab Switcher & Home Button -->
+      <div class="flex flex-wrap items-center gap-3">
+        <router-link
+          to="/"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cinema-900 hover:bg-gray-800 border border-gray-700 text-gray-300 hover:text-white transition-all flex items-center gap-1.5"
+        >
+          <Home class="w-4 h-4 text-cinema-gold" />
+          <span>Về Trang Chủ</span>
+        </router-link>
+
+        <div class="flex items-center gap-2 bg-cinema-900 p-1.5 rounded-2xl border border-gray-800">
         <button
           @click="activePosTab = 'sell'"
           class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
@@ -28,6 +37,7 @@
           <ScanLine class="w-4 h-4" />
           <span>Soát Vé / Check-in</span>
         </button>
+        </div>
       </div>
     </div>
 
@@ -367,10 +377,13 @@
 
         <!-- Luồng VietQR tại quầy -->
         <div v-else class="p-4 rounded-2xl bg-cinema-950 border border-gray-800 text-center space-y-2">
-          <div class="w-40 h-40 bg-white p-1.5 rounded-xl mx-auto">
-            <img :src="posVietQRUrl" alt="VietQR POS" class="w-full h-full object-contain" />
+          <div class="w-40 h-40 bg-white p-1.5 rounded-xl mx-auto flex items-center justify-center">
+            <img v-if="posQrData?.qr_url" :src="posQrData.qr_url" alt="VietQR POS" class="w-full h-full object-contain" />
+            <Loader2 v-else class="w-6 h-6 animate-spin text-gray-800" />
           </div>
-          <p class="text-[11px] text-gray-400">Vietcombank • <b class="text-white font-mono">1040346083</b> • TRAN NGOC BAO</p>
+          <p v-if="posQrData?.bank_info" class="text-[11px] text-gray-400">
+            {{ posQrData.bank_info.bank }} • <b class="text-white font-mono">{{ posQrData.bank_info.account_no }}</b> • {{ posQrData.bank_info.account_name }}
+          </p>
         </div>
 
         <!-- Nút Xác Nhận Xuất Vé -->
@@ -395,7 +408,7 @@ import api from '../services/api'
 import dayjs from 'dayjs'
 import { 
   Store, Clock, Banknote, Search, Ticket, ScanLine, 
-  Loader2, X, QrCode, CheckCircle2, AlertCircle 
+  Loader2, X, QrCode, CheckCircle2, AlertCircle, Home 
 } from 'lucide-vue-next'
 
 const activePosTab = ref('sell')
@@ -516,17 +529,24 @@ const selectedSeatNames = computed(() => selectedSeats.value.map(s => `${s.row_l
 const totalAmount = computed(() => selectedSeats.value.reduce((sum, s) => sum + getSeatPrice(s), 0))
 const cashChange = computed(() => (Number(cashGiven.value) || 0) - totalAmount.value)
 
-const posVietQRUrl = computed(() => {
-  const bankId = import.meta.env.VITE_VIETQR_BANK_ID || 'VCB'
-  const accNo = import.meta.env.VITE_VIETQR_ACCOUNT_NO || ''
-  const accName = import.meta.env.VITE_VIETQR_ACCOUNT_NAME || 'RAP CHIEU PHIM CINEVIE'
-  return `https://img.vietqr.io/image/${bankId}-${accNo}-compact2.png?amount=${totalAmount.value}&addInfo=POS${selectedShowtime.value?.id || ''}&accountName=${encodeURIComponent(accName)}`
-})
+const posQrData = ref(null)
 
-const openPosPaymentModal = () => {
+const openPosPaymentModal = async () => {
   if (selectedSeats.value.length === 0) return
   cashGiven.value = totalAmount.value
+  posQrData.value = null
   showPosPaymentModal.value = true
+
+  try {
+    const res = await api.post('/payment/create-url', {
+      showtime_id: selectedShowtime.value.id,
+      seat_ids: selectedSeats.value.map(s => s.id),
+      payment_method: 'VietQR'
+    })
+    posQrData.value = res.data
+  } catch (err) {
+    console.error('Lỗi tạo mã VietQR POS:', err)
+  }
 }
 
 const handlePosCheckout = async () => {

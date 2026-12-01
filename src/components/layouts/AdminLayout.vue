@@ -1,7 +1,10 @@
 <template>
   <div class="min-h-screen flex bg-cinema-950 text-gray-100 selection:bg-cinema-crimson selection:text-white">
     <!-- Admin Sidebar -->
-    <aside class="w-64 bg-cinema-900 border-r border-gray-800 flex flex-col shrink-0">
+    <aside 
+      v-show="sidebarOpen"
+      class="w-64 bg-cinema-900 border-r border-gray-800 flex flex-col shrink-0 transition-all duration-300"
+    >
       <!-- Admin Header / Brand -->
       <div class="h-16 px-6 flex items-center gap-3 border-b border-gray-800">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-500 to-cinema-gold flex items-center justify-center text-cinema-950 font-black shadow-md">
@@ -103,8 +106,17 @@
 
     <!-- Main Content Area -->
     <div class="flex-grow flex flex-col overflow-y-auto">
-      <header class="h-16 bg-cinema-900/60 backdrop-blur-md border-b border-gray-800 px-8 flex items-center justify-between">
-        <h1 class="text-base font-bold text-gray-200">Hệ Thống Quản Trị Rạp Phim CINEVIE</h1>
+      <header class="h-16 bg-cinema-900/60 backdrop-blur-md border-b border-gray-800 px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button
+            @click="sidebarOpen = !sidebarOpen"
+            title="Đóng/Mở thanh điều hướng"
+            class="p-2 rounded-xl bg-cinema-950 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-cinema-gold transition-all active:scale-95"
+          >
+            <Menu class="w-5 h-5" />
+          </button>
+          <h1 class="text-base font-bold text-gray-200">Hệ Thống Quản Trị Rạp Phim CINEVIE</h1>
+        </div>
         <div class="flex items-center gap-2 text-xs">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="text-gray-300 font-medium">Bảng Điều Khiển Trực Tuyến</span>
@@ -119,6 +131,7 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { 
@@ -130,11 +143,13 @@ import {
   Ticket, 
   Users, 
   Home, 
-  LogOut 
+  LogOut,
+  Menu
 } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const sidebarOpen = ref(true)
 
 const handleLogout = () => {
   authStore.logout()

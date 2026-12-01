@@ -215,7 +215,7 @@
           <div class="space-y-2 text-xs flex-grow w-full">
             <div>
               <span class="text-gray-500 text-[10px] uppercase font-bold block">Ngân hàng thụ hưởng</span>
-              <span class="font-bold text-white">MBBank (Quân Đội)</span>
+              <span class="font-bold text-white">Vietcombank</span>
             </div>
             <div>
               <span class="text-gray-500 text-[10px] uppercase font-bold block">Số tài khoản</span>
