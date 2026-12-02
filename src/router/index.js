@@ -14,6 +14,16 @@ const routes = [
         component: () => import('../views/Home.vue')
       },
       {
+        path: 'movies',
+        name: 'Movies',
+        component: () => import('../views/Movies.vue')
+      },
+      {
+        path: 'showtimes',
+        name: 'Showtimes',
+        component: () => import('../views/Showtimes.vue')
+      },
+      {
         path: 'about',
         name: 'About',
         component: () => import('../views/About.vue')
@@ -103,6 +113,26 @@ const routes = [
         component: () => import('../views/AdminUsers.vue')
       }
     ]
+  },
+
+  // --- NHÁNH 4: TRANG LỖI HỆ THỐNG ---
+  {
+    path: '/403',
+    name: 'Forbidden',
+    component: () => import('../views/errors/ErrorPage.vue'),
+    props: { code: 403 }
+  },
+  {
+    path: '/500',
+    name: 'ServerError',
+    component: () => import('../views/errors/ErrorPage.vue'),
+    props: { code: 500 }
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('../views/errors/ErrorPage.vue'),
+    props: { code: 404 }
   }
 ]
 
@@ -111,6 +141,9 @@ const router = createRouter({
   routes,
   // Tự động cuộn lên đầu trang mỗi khi chuyển route (Khắc phục Scroll Position Persistence)
   scrollBehavior(to, from, savedPosition) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
     if (savedPosition) {
       return savedPosition
     } else {
@@ -120,35 +153,34 @@ const router = createRouter({
 })
 
 // Navigation Guard
-router.beforeEach((to, from) => {
+router.beforeEach((to) => {
   const token = localStorage.getItem('token')
   const userRole = localStorage.getItem('userRole')
 
   if (to.matched.some(record => record.meta.requiresAuth)) {
     if (!token) {
-      alert("Vui lòng đăng nhập để tiếp tục!")
-      return '/login'
+      return { path: '/login', query: { redirect: to.fullPath } }
     }
   }
 
   if (to.matched.some(record => record.meta.requiresAdmin)) {
-    if (userRole === 'Admin') {
-      return true
-    } else {
-      alert("Bạn không có quyền truy cập khu vực quản trị!")
-      return '/'
+    if (!token) {
+      return { path: '/portal-qtv-99x', query: { redirect: to.fullPath } }
+    }
+    if (userRole !== 'Admin') {
+      return to.name === 'Forbidden' ? true : { name: 'Forbidden' }
     }
   }
 
   if (to.matched.some(record => record.meta.requiresStaff)) {
-    if (userRole === 'Staff' || userRole === 'Admin') {
-      return true
-    } else {
-      alert("Chỉ nhân viên hoặc quản trị viên mới có thể mở màn hình POS!")
-      return '/login'
+    if (!token) {
+      return { path: '/login', query: { redirect: to.fullPath } }
+    }
+    if (userRole !== 'Staff' && userRole !== 'Admin') {
+      return to.name === 'Forbidden' ? true : { name: 'Forbidden' }
     }
   }
-  
+
   return true
 })
 

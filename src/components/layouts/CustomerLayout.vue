@@ -16,7 +16,7 @@
           </div>
         </router-link>
 
-        <!-- Navigation Links -->
+        <!-- Navigation Links (Desktop) -->
         <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
           <router-link 
             to="/" 
@@ -25,20 +25,75 @@
           >
             Trang Chủ
           </router-link>
-          <router-link 
-            to="/about" 
-            class="transition-colors hover:text-cinema-gold"
-            :class="$route.path === '/about' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
-          >
-            Giới Thiệu
-          </router-link>
-          <router-link 
-            to="/contact" 
-            class="transition-colors hover:text-cinema-gold"
-            :class="$route.path === '/contact' ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
-          >
-            Liên Hệ
-          </router-link>
+
+          <!-- Dropdown: Khám Phá -->
+          <div class="relative group py-2">
+            <button 
+              type="button"
+              class="flex items-center gap-1 transition-colors hover:text-cinema-gold"
+              :class="['/movies', '/showtimes'].includes($route.path) ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
+            >
+              <span>Khám Phá</span>
+              <ChevronDown class="w-4 h-4 transition-transform group-hover:rotate-180" />
+            </button>
+            <div class="absolute left-0 top-full pt-1 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
+              <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-2 shadow-2xl space-y-1">
+                <router-link 
+                  to="/movies"
+                  class="block px-3.5 py-2.5 rounded-xl hover:bg-gray-800/80 transition-colors"
+                  :class="$route.path === '/movies' ? 'bg-gray-800/60' : ''"
+                >
+                  <div class="text-xs font-bold text-white flex items-center gap-2">
+                    <Film class="w-3.5 h-3.5 text-cinema-gold" />
+                    Phim
+                  </div>
+                  <div class="text-[11px] text-gray-400 mt-0.5">Danh sách phim đang chiếu & sắp chiếu</div>
+                </router-link>
+                <router-link 
+                  to="/showtimes"
+                  class="block px-3.5 py-2.5 rounded-xl hover:bg-gray-800/80 transition-colors"
+                  :class="$route.path === '/showtimes' ? 'bg-gray-800/60' : ''"
+                >
+                  <div class="text-xs font-bold text-white flex items-center gap-2">
+                    <CalendarClock class="w-3.5 h-3.5 text-cinema-crimson" />
+                    Suất Chiếu
+                  </div>
+                  <div class="text-[11px] text-gray-400 mt-0.5">Tra cứu lịch chiếu theo ngày</div>
+                </router-link>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dropdown: Về Chúng Tôi -->
+          <div class="relative group py-2">
+            <button 
+              type="button"
+              class="flex items-center gap-1 transition-colors hover:text-cinema-gold"
+              :class="['/about', '/contact'].includes($route.path) ? 'text-cinema-gold font-semibold' : 'text-gray-300'"
+            >
+              <span>Về Chúng Tôi</span>
+              <ChevronDown class="w-4 h-4 transition-transform group-hover:rotate-180" />
+            </button>
+            <div class="absolute left-0 top-full pt-1 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
+              <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-2 shadow-2xl space-y-1">
+                <router-link 
+                  to="/about"
+                  class="block px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-800/80 transition-colors"
+                  :class="$route.path === '/about' ? 'text-cinema-gold bg-gray-800/60' : 'text-gray-300 hover:text-white'"
+                >
+                  Giới Thiệu
+                </router-link>
+                <router-link 
+                  to="/contact"
+                  class="block px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-800/80 transition-colors"
+                  :class="$route.path === '/contact' ? 'text-cinema-gold bg-gray-800/60' : 'text-gray-300 hover:text-white'"
+                >
+                  Liên Hệ
+                </router-link>
+              </div>
+            </div>
+          </div>
+
           <router-link 
             v-if="authStore.isAuthenticated"
             to="/my-tickets" 
@@ -97,13 +152,69 @@
               <!-- Logout Button -->
               <button 
                 @click="handleLogout"
-                class="p-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-all"
+                class="hidden md:inline-flex p-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-all"
                 title="Đăng xuất"
               >
                 <LogOut class="w-4 h-4" />
               </button>
             </div>
           </template>
+
+          <!-- Mobile Hamburger Button -->
+          <button
+            @click="mobileMenuOpen = !mobileMenuOpen"
+            class="md:hidden p-2 rounded-xl bg-cinema-950 border border-gray-800 text-gray-300 hover:text-cinema-gold transition-all"
+            aria-label="Mở menu điều hướng"
+          >
+            <X v-if="mobileMenuOpen" class="w-5 h-5" />
+            <Menu v-else class="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div 
+        v-if="mobileMenuOpen"
+        class="md:hidden bg-cinema-900 border-t border-gray-800 px-4 py-4 space-y-3 text-sm"
+      >
+        <router-link to="/" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-xl font-semibold" :class="$route.path === '/' ? 'bg-cinema-crimson/15 text-cinema-gold' : 'text-gray-300'">
+          Trang Chủ
+        </router-link>
+
+        <div class="space-y-1">
+          <div class="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Khám Phá</div>
+          <router-link to="/movies" @click="mobileMenuOpen = false" class="block px-5 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
+            Phim (Đang chiếu & Sắp chiếu)
+          </router-link>
+          <router-link to="/showtimes" @click="mobileMenuOpen = false" class="block px-5 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
+            Suất Chiếu (Tra cứu theo ngày)
+          </router-link>
+        </div>
+
+        <div class="space-y-1">
+          <div class="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Về Chúng Tôi</div>
+          <router-link to="/about" @click="mobileMenuOpen = false" class="block px-5 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
+            Giới Thiệu
+          </router-link>
+          <router-link to="/contact" @click="mobileMenuOpen = false" class="block px-5 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
+            Liên Hệ
+          </router-link>
+        </div>
+
+        <router-link v-if="authStore.isAuthenticated" to="/my-tickets" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
+          Vé Của Tôi
+        </router-link>
+        <router-link v-if="authStore.isStaff" to="/staff/pos" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-xl text-amber-400 font-semibold hover:bg-gray-800">
+          Quầy POS
+        </router-link>
+
+        <div v-if="authStore.isAuthenticated" class="pt-2 border-t border-gray-800 flex items-center justify-between gap-2">
+          <router-link v-if="authStore.isAdmin" to="/admin/dashboard" @click="mobileMenuOpen = false" class="px-3 py-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-bold">
+            Trang Quản Trị
+          </router-link>
+          <button @click="handleLogout" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/30 text-xs font-bold ml-auto">
+            Đăng Xuất
+          </button>
         </div>
       </div>
     </header>
@@ -166,13 +277,15 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import Chatbot from '../Chatbot.vue'
-import { Clapperboard, User, Shield, LogOut } from 'lucide-vue-next'
+import { Clapperboard, User, Shield, LogOut, ChevronDown, Film, CalendarClock, Menu, X } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const mobileMenuOpen = ref(false)
 
 const handleLogout = () => {
   authStore.logout()

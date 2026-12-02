@@ -71,7 +71,7 @@
       </section>
 
       <!-- Showtime Selection Section -->
-      <section class="space-y-6">
+      <section id="showtimes" class="space-y-6 scroll-mt-24">
         <div class="border-b border-gray-800 pb-3 flex items-center justify-between">
           <h2 class="text-2xl font-black text-white flex items-center gap-2.5">
             <Calendar class="w-6 h-6 text-cinema-gold" />

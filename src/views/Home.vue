@@ -228,13 +228,14 @@
             <div>
               <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
                 <span class="text-amber-400 font-bold">★ {{ movie.vote_average || '0.0' }}</span>
-                <span>{{ movie.release_date ? formatDate(movie.release_date) : 'Đang chiếu' }}</span>
+                <span v-if="movie.user_rating > 0" class="text-emerald-400 font-semibold">Khán giả: {{ movie.user_rating }}★</span>
+                <span v-else>{{ movie.release_date ? formatDate(movie.release_date) : 'Đang chiếu' }}</span>
               </div>
               <h3 class="font-bold text-sm text-white group-hover:text-cinema-gold transition-colors line-clamp-1" :title="movie.title">
                 {{ movie.title }}
               </h3>
-              <p class="text-[11px] text-gray-400 mt-1 line-clamp-2 leading-relaxed">
-                {{ movie.overview || 'Tác phẩm điện ảnh hấp dẫn với dàn diễn viên tài năng và kỹ xảo mãn nhãn.' }}
+              <p class="text-[11px] text-gray-400 mt-1 line-clamp-1">
+                {{ (movie.genres || ['Điện Ảnh']).join(', ') }}
               </p>
             </div>
 
@@ -246,12 +247,20 @@
                 Chi Tiết
               </router-link>
               <router-link
-                :to="`/movie/${movie.id}`"
+                v-if="movie.has_showtimes"
+                :to="`/movie/${movie.id}#showtimes`"
                 class="py-2 px-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider text-center text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center justify-center gap-1"
               >
                 <Ticket class="w-3 h-3" />
                 Đặt Vé
               </router-link>
+              <button
+                v-else
+                disabled
+                class="py-2 px-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider text-center text-gray-500 bg-gray-800/60 border border-gray-800 cursor-not-allowed"
+              >
+                Chưa có suất
+              </button>
             </div>
           </div>
         </div>
@@ -474,9 +483,17 @@ const availableGenres = computed(() => {
   return Array.from(set).sort()
 })
 
-// Danh sách các phim nổi bật làm Hero Banner Slider
+// Danh sách 5 phim nổi bật trên Banner: Xếp theo doanh thu 7 ngày gần nhất giảm dần, sau đó ngày khởi chiếu giảm dần
 const hotMovies = computed(() => {
-  return movies.value.slice(0, 5)
+  return [...movies.value]
+    .sort((a, b) => {
+      const revDiff = Number(b.revenue_7d || 0) - Number(a.revenue_7d || 0)
+      if (revDiff !== 0) return revDiff
+      const dateA = a.release_date ? new Date(a.release_date).getTime() : 0
+      const dateB = b.release_date ? new Date(b.release_date).getTime() : 0
+      return dateB - dateA
+    })
+    .slice(0, 5)
 })
 
 const currentSlideMovie = computed(() => {
