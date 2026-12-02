@@ -29,9 +29,24 @@
             </div>
           </div>
         </div>
-        <button @click="isOpen = false" class="text-gray-400 hover:text-white p-1 rounded-lg">
-          <X class="w-4 h-4" />
-        </button>
+
+        <!-- Nút thùng rác xóa đoạn chat kế nút X -->
+        <div class="flex items-center gap-1">
+          <button
+            @click="clearChat"
+            class="text-gray-400 hover:text-red-400 hover:bg-gray-800/80 p-1.5 rounded-lg transition-colors"
+            title="Xóa đoạn chat hiện tại"
+          >
+            <Trash2 class="w-4 h-4" />
+          </button>
+          <button
+            @click="isOpen = false"
+            class="text-gray-400 hover:text-white hover:bg-gray-800/80 p-1.5 rounded-lg transition-colors"
+            title="Đóng hộp thoại"
+          >
+            <X class="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       <!-- Messages Stream -->
@@ -43,23 +58,18 @@
           :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'"
         >
           <div 
-            class="max-w-[85%] rounded-2xl p-3 leading-relaxed space-y-2"
-            :class="msg.sender === 'user' ? 'bg-cinema-crimson text-white rounded-br-none shadow-md' : 'bg-gray-800/90 text-gray-200 rounded-bl-none border border-gray-700/60'"
+            v-if="msg.sender === 'user'"
+            class="max-w-[85%] rounded-2xl p-3 leading-relaxed bg-cinema-crimson text-white rounded-br-none shadow-md whitespace-pre-line"
           >
-            <div class="whitespace-pre-line">{{ stripLinks(msg.text) }}</div>
-            <!-- Nút điều hướng nhanh tới Phim / Suất chiếu -->
-            <div v-if="msg.sender === 'ai' && extractLinks(msg.text).length > 0" class="flex flex-wrap gap-1.5 pt-1">
-              <button
-                v-for="(lnk, lIdx) in extractLinks(msg.text)"
-                :key="lIdx"
-                @click="navigateTo(lnk.url)"
-                class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-cinema-crimson to-cinema-gold text-white font-bold text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm flex items-center gap-1"
-              >
-                <span>{{ lnk.label }}</span>
-                <span>→</span>
-              </button>
-            </div>
+            {{ msg.text }}
           </div>
+
+          <div 
+            v-else
+            @click="handleMessageClick"
+            class="ai-message-content max-w-[88%] rounded-2xl p-3 leading-relaxed bg-gray-800/90 text-gray-200 rounded-bl-none border border-gray-700/60 whitespace-pre-line"
+            v-html="formatAiMessage(msg.text)"
+          ></div>
         </div>
 
         <div v-if="loading" class="flex justify-start">
@@ -95,48 +105,51 @@
 import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
-import { Bot, X, Send, Loader2 } from 'lucide-vue-next'
+import { Bot, X, Trash2, Send, Loader2 } from 'lucide-vue-next'
 
 const router = useRouter()
 
-const LINK_REGEX = /\[([^\]]+)\]\s*\((\/(?:movie|booking)\/[^\s)]+)\)/g
-
-const extractLinks = (text) => {
-  if (!text) return []
-  const links = []
-  let match
-  const regex = new RegExp(LINK_REGEX.source, 'g')
-  while ((match = regex.exec(text)) !== null) {
-    links.push({ label: match[1], url: match[2] })
-  }
-  return links
-}
-
-const stripLinks = (text) => {
-  if (!text) return ''
-  return text
-    .replace(LINK_REGEX, '$1')
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/^\s*\*\s+/gm, '- ')
-    .trim()
-}
-
-const navigateTo = (url) => {
-  isOpen.value = false
-  router.push(url)
+const DEFAULT_GREETING = {
+  sender: 'ai',
+  text: 'Xin chào! Tôi là Trợ lý AI của rạp CINEVIE. Bạn có câu hỏi nào về lịch chiếu, thời lượng hay giá vé không?'
 }
 
 const isOpen = ref(false)
 const loading = ref(false)
 const inputMessage = ref('')
 const chatContainer = ref(null)
+const messages = ref([{ ...DEFAULT_GREETING }])
 
-const messages = ref([
-  {
-    sender: 'ai',
-    text: 'Xin chào! Tôi là Trợ lý AI của rạp CINEVIE. Bạn có câu hỏi nào về lịch chiếu, thời lượng hay giá vé không?'
+const formatAiMessage = (text) => {
+  if (!text) return ''
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/^\s*\*\s+/gm, '- ')
+    .replace(/<a\s+(?![^>]*class=)([^>]*href=["']\/(?:movie|booking)\/[^"']+["'][^>]*)>/gi, '<a class="ai-media-card" $1>')
+    .trim()
+}
+
+const stripHtmlForHistory = (htmlText) => {
+  if (!htmlText) return ''
+  return htmlText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+const handleMessageClick = (event) => {
+  const anchor = event.target.closest('a')
+  if (!anchor) return
+
+  const href = anchor.getAttribute('href')
+  if (href && (href.startsWith('/movie/') || href.startsWith('/booking/'))) {
+    event.preventDefault()
+    isOpen.value = false
+    router.push(href)
   }
-])
+}
+
+const clearChat = () => {
+  messages.value = [{ ...DEFAULT_GREETING }]
+  inputMessage.value = ''
+}
 
 const scrollToBottom = () => {
   nextTick(() => {
@@ -150,13 +163,12 @@ const sendMessage = async () => {
   const query = inputMessage.value.trim()
   if (!query) return
 
-  // Lấy tối đa 6 tin nhắn lịch sử trước đó (bỏ qua câu chào mặc định đầu tiên)
   const history = messages.value
     .slice(1)
     .slice(-6)
     .map((m) => ({
       role: m.sender === 'user' ? 'user' : 'assistant',
-      content: m.text
+      content: stripHtmlForHistory(m.text)
     }))
 
   messages.value.push({ sender: 'user', text: query })
@@ -178,3 +190,56 @@ const sendMessage = async () => {
   }
 }
 </script>
+
+<style scoped>
+.ai-message-content :deep(a.ai-media-card) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  margin-bottom: 4px;
+  padding: 8px;
+  border-radius: 12px;
+  background-color: rgba(17, 24, 39, 0.95);
+  border: 1px solid rgba(75, 85, 99, 0.6);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: normal;
+}
+
+.ai-message-content :deep(a.ai-media-card:hover) {
+  border-color: #f59e0b;
+  background-color: rgba(31, 41, 55, 1);
+  transform: translateY(-1px);
+}
+
+.ai-message-content :deep(a.ai-media-card img) {
+  width: 46px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ai-message-content :deep(a.ai-media-card .ai-media-info) {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ai-message-content :deep(a.ai-media-card .ai-media-title) {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.ai-message-content :deep(a.ai-media-card .ai-media-meta) {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fbbf24;
+  line-height: 1.3;
+}
+</style>
