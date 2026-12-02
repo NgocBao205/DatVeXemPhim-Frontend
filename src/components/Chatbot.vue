@@ -126,6 +126,9 @@ const formatAiMessage = (text) => {
     .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/^\s*\*\s+/gm, '- ')
     .replace(/<a\s+(?![^>]*class=)([^>]*href=["']\/(?:movie|booking)\/[^"']+["'][^>]*)>/gi, '<a class="ai-media-card" $1>')
+    // Xóa khoảng trắng / xuống dòng thừa ngay trước và sau thẻ <a> để tránh khoảng trống lớn
+    .replace(/\s*\n+\s*(<a\b[^>]*>)/gi, '$1')
+    .replace(/(<\/a>)\s*\n+\s*/gi, '$1')
     .trim()
 }
 
@@ -196,8 +199,7 @@ const sendMessage = async () => {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 8px;
-  margin-bottom: 4px;
+  margin: 8px 0;
   padding: 8px;
   border-radius: 12px;
   background-color: rgba(17, 24, 39, 0.95);
@@ -225,7 +227,7 @@ const sendMessage = async () => {
 .ai-message-content :deep(a.ai-media-card .ai-media-info) {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -236,7 +238,8 @@ const sendMessage = async () => {
   line-height: 1.35;
 }
 
-.ai-message-content :deep(a.ai-media-card .ai-media-meta) {
+.ai-message-content :deep(a.ai-media-card .ai-media-meta),
+.ai-message-content :deep(a.ai-media-card .ai-media-rating) {
   font-size: 11px;
   font-weight: 600;
   color: #fbbf24;
