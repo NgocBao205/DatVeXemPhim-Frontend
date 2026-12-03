@@ -153,25 +153,91 @@
         </div>
       </section>
 
-      <!-- Reviews Section with Spoiler Blur Shield -->
+      <!-- Reviews Section with Purchase Verification & Edit Mode -->
       <section class="space-y-6">
         <div class="border-b border-gray-800 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <h2 class="text-2xl font-black text-white flex items-center gap-2.5">
               <MessageSquare class="w-6 h-6 text-cinema-crimson" />
-              Đánh Giá & Bình Luận
+              Đánh Giá Từ Khán Giả
             </h2>
             <span v-if="averageUserRating" class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-400">
               ★ {{ averageUserRating }}/5 ({{ totalReviewCount }} lượt)
             </span>
           </div>
-          <span class="text-xs text-gray-400">Được bảo vệ bởi AI Spoiler Shield</span>
+          <span class="text-xs text-gray-400">Chỉ khán giả đã mua vé mới có thể đánh giá • AI Spoiler Shield</span>
         </div>
 
-        <!-- Add Review Form -->
-        <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 space-y-4">
-          <h4 class="text-sm font-bold text-white">Viết cảm nhận của bạn về phim</h4>
-          <form @submit.prevent="handleSubmitReview" class="space-y-3">
+        <!-- TRƯỜNG HỢP 1: Chưa đăng nhập -->
+        <div v-if="!authStore.isAuthenticated" class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 text-center space-y-3">
+          <p class="text-xs text-gray-300">Đăng nhập bằng tài khoản đã mua vé để gửi đánh giá cho bộ phim này.</p>
+          <router-link
+            :to="`/login?redirect=/movie/${movie.id}`"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover transition-all"
+          >
+            Đăng Nhập Ngay
+          </router-link>
+        </div>
+
+        <!-- TRƯỜNG HỢP 2: Đã đăng nhập nhưng CHƯA MUA VÉ -->
+        <div v-else-if="!canReview" class="bg-cinema-900/80 border border-amber-500/30 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1 text-center sm:text-left">
+            <h4 class="text-sm font-bold text-amber-400 flex items-center justify-center sm:justify-start gap-2">
+              <Ticket class="w-4 h-4" />
+              Bạn chưa mua vé xem phim này
+            </h4>
+            <p class="text-xs text-gray-400">
+              Để đảm bảo tính khách quan, chỉ tài khoản đã mua vé xem phim <b class="text-white">{{ movie.title }}</b> mới có thể viết đánh giá.
+            </p>
+          </div>
+          <button
+            v-if="showtimes.length > 0"
+            type="button"
+            @click="scrollToShowtimes"
+            class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 transition-all shrink-0"
+          >
+            Đặt Vé Ngay
+          </button>
+        </div>
+
+        <!-- TRƯỜNG HỢP 3: Đã mua vé -> Được phép đánh giá 1 lần & Chỉnh sửa -->
+        <div v-else class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+          <!-- Nếu đã đánh giá và KHÔNG ở chế độ chỉnh sửa -> Hiển thị thẻ đánh giá của bạn + nút Sửa -->
+          <div v-if="userExistingReview && !isEditingReview" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  ✓ Đánh giá của bạn
+                </span>
+                <span class="text-xs text-cinema-gold font-bold">
+                  {{ '★'.repeat(userExistingReview.rating) }}{{ '☆'.repeat(5 - userExistingReview.rating) }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                @click="startEditReview"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cinema-800 hover:bg-gray-700 text-cinema-gold border border-gray-700 transition-all flex items-center gap-1.5"
+              >
+                <Pencil class="w-3.5 h-3.5" />
+                <span>Chỉnh Sửa Đánh Giá</span>
+              </button>
+            </div>
+
+            <p class="text-xs text-gray-200 leading-relaxed bg-cinema-950/70 p-3.5 rounded-xl border border-gray-800">
+              {{ userExistingReview.content }}
+            </p>
+          </div>
+
+          <!-- Form Tạo mới HOẶC Chỉnh sửa đánh giá -->
+          <form v-else @submit.prevent="handleSubmitReview" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white">
+                {{ isEditingReview ? 'Chỉnh sửa đánh giá của bạn' : 'Viết cảm nhận của bạn về phim' }}
+              </h4>
+              <span class="text-[11px] text-emerald-400 font-semibold">✓ Đã xác thực mua vé</span>
+            </div>
+
             <div class="flex items-center gap-3">
               <span class="text-xs text-gray-400 font-medium">Đánh giá sao:</span>
               <div class="flex gap-1 text-cinema-gold">
@@ -195,35 +261,58 @@
               class="w-full px-4 py-3 rounded-xl bg-cinema-950 border border-gray-700 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-cinema-crimson"
             ></textarea>
 
-            <button
-              type="submit"
-              :disabled="submittingReview || !newContent.trim()"
-              class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2"
-            >
-              <Send class="w-3.5 h-3.5" />
-              <span>{{ submittingReview ? 'AI đang duyệt...' : 'Gửi Đánh Giá' }}</span>
-            </button>
+            <div class="flex items-center gap-2.5">
+              <button
+                type="submit"
+                :disabled="submittingReview || !newContent.trim()"
+                class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover active:scale-95 transition-all disabled:opacity-50 flex items-center gap-2"
+              >
+                <Send class="w-3.5 h-3.5" />
+                <span>{{ submittingReview ? 'AI đang duyệt...' : (isEditingReview ? 'Lưu Chỉnh Sửa' : 'Gửi Đánh Giá') }}</span>
+              </button>
+
+              <button
+                v-if="isEditingReview"
+                type="button"
+                @click="cancelEditReview"
+                class="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-300 bg-gray-800 hover:bg-gray-700 transition-all"
+              >
+                Hủy
+              </button>
+            </div>
           </form>
         </div>
 
         <!-- Reviews List -->
         <div class="space-y-3">
+          <div v-if="reviews.length === 0" class="text-center py-8 text-xs text-gray-500 bg-cinema-900/40 rounded-xl border border-gray-800">
+            Chưa có đánh giá nào cho bộ phim này.
+          </div>
+
           <div 
             v-for="review in reviews" 
             :key="review.id"
-            class="p-4 rounded-xl bg-cinema-900/70 border border-gray-800 space-y-2 relative"
+            class="p-4 rounded-xl bg-cinema-900/70 border space-y-3 relative"
+            :class="review.user_id === authStore.user?.id ? 'border-cinema-gold/40' : 'border-gray-800'"
           >
+            <!-- Header bài đánh giá -->
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-xs text-white">{{ review.user_name }}</span>
-                <span class="text-[10px] text-gray-500">• {{ formatDate(review.created_at) }}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  Đã mua vé
+                </span>
+                <span class="text-[10px] text-gray-500">
+                  • {{ formatDate(review.updated_at || review.created_at) }}
+                  <span v-if="review.updated_at && review.updated_at !== review.created_at" class="italic">(đã chỉnh sửa)</span>
+                </span>
               </div>
               <div class="text-xs text-cinema-gold">
                 {{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}
               </div>
             </div>
 
-            <!-- Review Content with Spoiler Shield Blur -->
+            <!-- Nội dung bài đánh giá với Spoiler Shield -->
             <div class="relative">
               <p 
                 :class="{
@@ -234,7 +323,6 @@
                 {{ review.content }}
               </p>
 
-              <!-- Spoiler Overlay Warning -->
               <div 
                 v-if="review.is_spoiler && !review.revealed" 
                 class="absolute inset-0 flex items-center justify-center bg-black/40 rounded-lg cursor-pointer"
@@ -244,6 +332,66 @@
                   <EyeOff class="w-3.5 h-3.5" />
                   Cảnh báo Spoiler (Nhấn để xem)
                 </span>
+              </div>
+            </div>
+
+            <!-- Thanh mở rộng thảo luận dưới bài đánh giá -->
+            <div class="pt-2 border-t border-gray-800/80 flex items-center justify-between">
+              <button
+                type="button"
+                @click="toggleComments(review)"
+                class="text-xs font-semibold text-gray-400 hover:text-white flex items-center gap-1.5 transition-colors"
+              >
+                <MessageCircle class="w-3.5 h-3.5 text-cinema-crimson" />
+                <span>
+                  {{ review.showComments ? 'Ẩn thảo luận' : 'Thảo luận' }}
+                  ({{ review.comment_count || 0 }})
+                </span>
+              </button>
+            </div>
+
+            <!-- Khu vực Thảo luận & Trả lời lồng nhau (mở khi bấm nút Thảo luận) -->
+            <div v-if="review.showComments" class="pt-2 space-y-3">
+              <!-- Ô viết bình luận mới vào bài đánh giá này -->
+              <form v-if="authStore.isAuthenticated" @submit.prevent="handleAddComment(review)" class="flex items-center gap-2">
+                <input
+                  v-model="review.newCommentText"
+                  type="text"
+                  required
+                  placeholder="Viết bình luận thảo luận (AI sẽ tự động lọc cảnh báo spoiler)..."
+                  class="flex-1 px-3.5 py-2 rounded-xl bg-cinema-950 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-crimson"
+                />
+                <button
+                  type="submit"
+                  :disabled="review.submittingComment || !review.newCommentText?.trim()"
+                  class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0"
+                >
+                  <Send class="w-3 h-3" />
+                  <span>{{ review.submittingComment ? 'AI duyệt...' : 'Bình luận' }}</span>
+                </button>
+              </form>
+              <p v-else class="text-[11px] text-gray-500 italic">
+                <router-link :to="`/login?redirect=/movie/${movie.id}`" class="text-cinema-gold hover:underline">Đăng nhập</router-link>
+                để tham gia thảo luận.
+              </p>
+
+              <!-- Danh sách cây bình luận -->
+              <div v-if="review.loadingComments" class="text-center py-3 text-xs text-gray-500">
+                Đang tải thảo luận...
+              </div>
+              <div v-else-if="!review.comments || review.comments.length === 0" class="text-xs text-gray-500 py-1">
+                Chưa có bình luận nào. Hãy là người đầu tiên thảo luận!
+              </div>
+              <div v-else class="space-y-2.5">
+                <ReviewCommentItem
+                  v-for="comment in review.comments"
+                  :key="comment.id"
+                  :comment="comment"
+                  :review-id="review.id"
+                  :depth="0"
+                  @reply-submitted="loadReviewComments(review)"
+                  @delete-comment="handleDeleteComment(review, $event)"
+                />
               </div>
             </div>
           </div>
@@ -295,15 +443,20 @@ import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import dayjs from 'dayjs'
+import { useAuthStore } from '../stores/auth'
+import ReviewCommentItem from '../components/ReviewCommentItem.vue'
 import { 
   Clock, 
   Calendar, 
   MessageSquare, 
+  MessageCircle,
   Send, 
   EyeOff,
   Star,
   Play,
-  X
+  X,
+  Ticket,
+  Pencil
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -314,6 +467,7 @@ const reviews = ref([])
 const loading = ref(true)
 const showtimesSectionRef = ref(null)
 const showTrailerModal = ref(false)
+const authStore = useAuthStore()
 
 const newRating = ref(5)
 const newContent = ref('')
@@ -334,6 +488,110 @@ const trailerEmbedUrl = computed(() => {
   return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0` : null
 })
 
+const canReview = ref(false)
+const userExistingReview = ref(null)
+const isEditingReview = ref(false)
+
+// Chuẩn hóa object review kèm state thảo luận
+const mapReviewItem = (r) => ({
+  ...r,
+  revealed: false,
+  showComments: false,
+  loadingComments: false,
+  comments: [],
+  newCommentText: '',
+  submittingComment: false
+})
+
+// Đếm tổng số node trong cây bình luận để cập nhật badge chính xác
+const countTotalComments = (nodes) => {
+  if (!Array.isArray(nodes)) return 0
+  return nodes.reduce((sum, node) => sum + 1 + countTotalComments(node.replies), 0)
+}
+
+const loadReviewComments = async (review) => {
+  review.loadingComments = true
+  try {
+    const res = await api.get(`/reviews/${review.id}/comments`)
+    review.comments = res.data
+    review.comment_count = countTotalComments(res.data)
+  } catch (err) {
+    console.error('Lỗi tải bình luận:', err)
+  } finally {
+    review.loadingComments = false
+  }
+}
+
+const toggleComments = async (review) => {
+  review.showComments = !review.showComments
+  if (review.showComments && review.comments.length === 0) {
+    await loadReviewComments(review)
+  }
+}
+
+const handleAddComment = async (review) => {
+  if (!review.newCommentText?.trim()) return
+  review.submittingComment = true
+  try {
+    await api.post(`/reviews/${review.id}/comments`, {
+      content: review.newCommentText.trim(),
+      parent_id: null
+    })
+    review.newCommentText = ''
+    await loadReviewComments(review)
+  } catch (err) {
+    alert(err.response?.data?.message || 'Không thể gửi bình luận!')
+  } finally {
+    review.submittingComment = false
+  }
+}
+
+const handleDeleteComment = async (review, commentId) => {
+  if (!confirm('Bạn có chắc muốn xóa bình luận này (và các trả lời bên trong)?')) return
+  try {
+    await api.delete(`/reviews/comments/${commentId}`)
+    await loadReviewComments(review)
+  } catch (err) {
+    alert(err.response?.data?.message || 'Không thể xóa bình luận!')
+  }
+}
+
+const fetchEligibility = async (id = route.params.id) => {
+  if (!authStore.isAuthenticated) {
+    canReview.value = false
+    userExistingReview.value = null
+    isEditingReview.value = false
+    return
+  }
+  try {
+    const res = await api.get(`/reviews/eligibility/${id}`)
+    canReview.value = Boolean(res.data?.can_review)
+    userExistingReview.value = res.data?.existing_review || null
+  } catch (err) {
+    console.error('Lỗi kiểm tra điều kiện đánh giá:', err)
+    canReview.value = false
+    userExistingReview.value = null
+  }
+}
+
+const startEditReview = () => {
+  if (!userExistingReview.value) return
+  newRating.value = userExistingReview.value.rating
+  newContent.value = userExistingReview.value.content
+  isEditingReview.value = true
+}
+
+const cancelEditReview = () => {
+  isEditingReview.value = false
+  newRating.value = 5
+  newContent.value = ''
+}
+
+const scrollToShowtimes = () => {
+  const target = showtimesSectionRef.value || document.getElementById('showtimes')
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 const averageUserRating = computed(() => {
   if (movie.value?.user_rating && Number(movie.value.user_rating) > 0) {
     return Number(movie.value.user_rating).toFixed(1)
@@ -351,16 +609,18 @@ const totalReviewCount = computed(() => {
 
 const fetchData = async (id = route.params.id) => {
   showTrailerModal.value = false
+  isEditingReview.value = false
   loading.value = true
   try {
     const [movieRes, stRes, revRes] = await Promise.all([
       api.get(`/movies/${id}`),
       api.get(`/showtimes/movie/${id}`),
-      api.get(`/reviews/movie/${id}`)
+      api.get(`/reviews/movie/${id}`),
+      fetchEligibility(id)
     ])
     movie.value = movieRes.data
     showtimes.value = stRes.data
-    reviews.value = revRes.data.map(r => ({ ...r, revealed: false }))
+    reviews.value = revRes.data.map(mapReviewItem)
   } catch (err) {
     console.error('Lỗi lấy chi tiết phim:', err)
   } finally {
@@ -403,6 +663,10 @@ watch(() => route.params.id, async (newId) => {
   }
 })
 
+watch(() => authStore.isAuthenticated, async () => {
+  await fetchEligibility(route.params.id)
+})
+
 const handleSubmitReview = async () => {
   const currentMovieId = route.params.id
   submittingReview.value = true
@@ -415,12 +679,14 @@ const handleSubmitReview = async () => {
     alert(res.data.message)
     newContent.value = ''
     newRating.value = 5
-    // Tải lại danh sách đánh giá và điểm trung bình mới nhất của phim
+    isEditingReview.value = false
+
     const [revRes, movieRes] = await Promise.all([
       api.get(`/reviews/movie/${currentMovieId}`),
-      api.get(`/movies/${currentMovieId}`)
+      api.get(`/movies/${currentMovieId}`),
+      fetchEligibility(currentMovieId)
     ])
-    reviews.value = revRes.data.map(r => ({ ...r, revealed: false }))
+    reviews.value = revRes.data.map(mapReviewItem)
     movie.value = movieRes.data
   } catch (err) {
     alert(err.response?.data?.message || 'Vui lòng đăng nhập để bình luận!')

@@ -236,8 +236,7 @@
             <div>
               <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
                 <span class="text-amber-400 font-bold">★ {{ movie.vote_average || '0.0' }}</span>
-                <span v-if="movie.user_rating > 0" class="text-emerald-400 font-semibold">Khán giả: {{ movie.user_rating }}★</span>
-                <span v-else>{{ movie.release_date ? formatDate(movie.release_date) : 'Đang chiếu' }}</span>
+                <span>{{ movie.release_date ? formatDate(movie.release_date) : 'Đang chiếu' }}</span>
               </div>
               <h3 class="font-bold text-sm text-white group-hover:text-cinema-gold transition-colors line-clamp-1" :title="movie.title">
                 {{ movie.title }}

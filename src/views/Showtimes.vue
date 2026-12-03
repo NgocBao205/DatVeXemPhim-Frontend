@@ -10,12 +10,12 @@
     </div>
 
     <!-- Thanh chọn ngày ngang (7 ngày liên tiếp) -->
-    <div class="flex items-center gap-2.5 overflow-x-auto pb-2">
+    <div class="flex items-center gap-2.5 overflow-x-auto pb-2 w-fit max-w-full mx-auto">
       <button
         v-for="day in next7Days"
         :key="day.dateStr"
         @click="selectDate(day.dateStr)"
-        class="px-4 py-3 rounded-2xl border text-left transition-all shrink-0 min-w-[115px]"
+        class="px-4 py-3 rounded-2xl border text-center transition-all shrink-0 min-w-[115px]"
         :class="selectedDate === day.dateStr ? 'bg-gradient-to-br from-cinema-crimson to-cinema-gold border-transparent text-white shadow-lg shadow-cinema-crimson/20' : 'bg-cinema-900 border-gray-800 text-gray-300 hover:border-gray-700'"
       >
         <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">{{ day.label }}</div>
