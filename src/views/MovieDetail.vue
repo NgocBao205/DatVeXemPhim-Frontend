@@ -71,6 +71,18 @@
               </div>
             </div>
 
+            <!-- Nút Xem Trailer (Tự ẩn nếu phim chưa có trailer) -->
+            <div v-if="trailerEmbedUrl">
+              <button
+                type="button"
+                @click="showTrailerModal = true"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-cinema-crimson/25"
+              >
+                <Play class="w-4 h-4 fill-white" />
+                <span>Xem Trailer Chính Thức</span>
+              </button>
+            </div>
+
             <!-- Toàn bộ mô tả phim -->
             <p class="text-sm text-gray-300 leading-relaxed max-w-3xl">
               {{ movie.overview || 'Chưa có thông tin tóm tắt.' }}
@@ -237,12 +249,49 @@
           </div>
         </div>
       </section>
+
+      <!-- Modal Trailer (Tách ra body để không dính margin của space-y-12) -->
+      <Teleport to="body">
+        <div
+          v-if="showTrailerModal && trailerEmbedUrl"
+          @click.self="showTrailerModal = false"
+          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+        >
+          <div class="relative w-full max-w-4xl bg-cinema-950 border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between px-5 py-3 bg-cinema-900 border-b border-gray-800">
+              <span class="text-xs font-bold uppercase tracking-wider text-cinema-gold truncate pr-4">
+                Trailer: {{ movie.title }}
+              </span>
+              <button
+                type="button"
+                @click="showTrailerModal = false"
+                class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+              >
+                <X class="w-4 h-4" />
+              </button>
+            </div>
+
+            <!-- Khung Video 16:9 -->
+            <div class="relative w-full aspect-video bg-black">
+              <iframe
+                :src="trailerEmbedUrl"
+                class="w-full h-full"
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </Teleport>
     </template>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import dayjs from 'dayjs'
@@ -252,7 +301,9 @@ import {
   MessageSquare, 
   Send, 
   EyeOff,
-  Star
+  Star,
+  Play,
+  X
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -262,6 +313,7 @@ const showtimes = ref([])
 const reviews = ref([])
 const loading = ref(true)
 const showtimesSectionRef = ref(null)
+const showTrailerModal = ref(false)
 
 const newRating = ref(5)
 const newContent = ref('')
@@ -270,6 +322,17 @@ const submittingReview = ref(false)
 const formatPrice = (val) => Number(val).toLocaleString('vi-VN') + ' đ'
 const formatTime = (date) => dayjs(date).format('HH:mm')
 const formatDate = (date) => dayjs(date).format('DD/MM/YYYY')
+
+const trailerEmbedUrl = computed(() => {
+  const url = movie.value?.trailer_url?.trim()
+  if (!url) return null
+
+  const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  const match = url.match(regExp)
+  const videoId = match ? match[1] : (/^[a-zA-Z0-9_-]{11}$/.test(url) ? url : null)
+
+  return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0` : null
+})
 
 const averageUserRating = computed(() => {
   if (movie.value?.user_rating && Number(movie.value.user_rating) > 0) {
@@ -287,6 +350,7 @@ const totalReviewCount = computed(() => {
 })
 
 const fetchData = async (id = route.params.id) => {
+  showTrailerModal.value = false
   loading.value = true
   try {
     const [movieRes, stRes, revRes] = await Promise.all([
@@ -316,9 +380,20 @@ const scrollToShowtimesIfNeeded = async () => {
   }
 }
 
+const handleKeydown = (e) => {
+  if (e.key === 'Escape' && showTrailerModal.value) {
+    showTrailerModal.value = false
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', handleKeydown)
   await fetchData()
   await scrollToShowtimesIfNeeded()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
 })
 
 watch(() => route.params.id, async (newId) => {
