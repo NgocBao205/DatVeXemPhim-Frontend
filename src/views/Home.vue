@@ -73,11 +73,15 @@
               <!-- Nút Thả Tim Phim Trực Tiếp Trên Hero -->
               <button
                 @click="handleToggleFavorite(slideMovie.id)"
-                class="p-2.5 rounded-xl border transition-all flex items-center justify-center"
+                :disabled="isToggling[slideMovie.id]"
+                class="p-2.5 rounded-xl border transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                 :class="isFavorited(slideMovie.id) ? 'bg-cinema-crimson/20 border-cinema-crimson text-cinema-crimson shadow-md' : 'bg-gray-800/80 border-gray-700 text-gray-400 hover:text-cinema-crimson hover:bg-gray-700'"
                 title="Thêm vào danh sách yêu thích"
               >
-                <Heart class="w-4 h-4" :class="{'fill-cinema-crimson': isFavorited(slideMovie.id)}" />
+                <Heart
+                  class="w-4 h-4"
+                  :class="{ 'fill-cinema-crimson': isFavorited(slideMovie.id), 'animate-pulse': isToggling[slideMovie.id] }"
+                />
               </button>
             </div>
           </div>
@@ -215,11 +219,15 @@
             <!-- Nút Tim Yêu Thích Nổi Trên Poster -->
             <button
               @click.stop="handleToggleFavorite(movie.id)"
-              class="absolute bottom-3 right-3 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md border border-white/10 transition-all hover:scale-110 active:scale-90"
+              :disabled="isToggling[movie.id]"
+              class="absolute bottom-3 right-3 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md border border-white/10 transition-all hover:scale-110 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
               :class="isFavorited(movie.id) ? 'text-cinema-crimson' : 'text-gray-400 hover:text-white'"
               title="Thích phim này"
             >
-              <Heart class="w-4 h-4" :class="{'fill-cinema-crimson text-cinema-crimson': isFavorited(movie.id)}" />
+              <Heart
+                class="w-4 h-4"
+                :class="{ 'fill-cinema-crimson text-cinema-crimson': isFavorited(movie.id), 'animate-pulse': isToggling[movie.id] }"
+              />
             </button>
           </div>
 
@@ -456,6 +464,7 @@ import {
 const authStore = useAuthStore()
 const movies = ref([])
 const favoriteMovieIds = ref([])
+const isToggling = ref({})
 const loading = ref(true)
 const activeTab = ref('Đang chiếu')
 const showRewardsModal = ref(false)
@@ -584,6 +593,9 @@ const handleToggleFavorite = async (movieId) => {
     alert('Vui lòng đăng nhập để lưu phim vào danh sách yêu thích!')
     return
   }
+  if (isToggling.value[movieId]) return
+
+  isToggling.value[movieId] = true
   try {
     const res = await api.post(`/favorites/toggle/${movieId}`)
     if (res.data.is_favorite) {
@@ -595,6 +607,8 @@ const handleToggleFavorite = async (movieId) => {
     }
   } catch (err) {
     alert(err.response?.data?.message || 'Lỗi thả tim phim')
+  } finally {
+    isToggling.value[movieId] = false
   }
 }
 

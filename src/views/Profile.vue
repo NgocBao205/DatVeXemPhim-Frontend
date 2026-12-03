@@ -266,8 +266,9 @@
             />
             <button
               @click="removeFavorite(movie.movie_id)"
+              :disabled="isToggling[movie.movie_id]"
               title="Bỏ thích phim này"
-              class="absolute top-2.5 right-2.5 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md text-rose-500 hover:text-white hover:bg-rose-600 transition-all shadow-md"
+              class="absolute top-2.5 right-2.5 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md text-rose-500 hover:text-white hover:bg-rose-600 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Trash2 class="w-3.5 h-3.5" />
             </button>
@@ -304,6 +305,7 @@ import api from '../services/api'
 
 const authStore = useAuthStore()
 const user = computed(() => authStore.user || {})
+const isToggling = ref({})
 
 const showEditModal = ref(false)
 const editModalTab = ref('profile')
@@ -352,11 +354,16 @@ const loadFavorites = async () => {
 }
 
 const removeFavorite = async (movieId) => {
+  if (isToggling.value[movieId]) return
+
+  isToggling.value[movieId] = true
   try {
     await api.post(`/favorites/toggle/${movieId}`)
     favorites.value = favorites.value.filter(m => m.movie_id !== movieId)
   } catch (err) {
     console.error('Lỗi hủy yêu thích phim:', err)
+  } finally {
+    isToggling.value[movieId] = false
   }
 }
 

@@ -124,11 +124,15 @@
 
           <button
             @click.stop="handleToggleFavorite(movie.id)"
-            class="absolute bottom-3 right-3 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md border border-white/10 transition-all hover:scale-110 active:scale-90"
+            :disabled="isToggling[movie.id]"
+            class="absolute bottom-3 right-3 p-2 rounded-full bg-cinema-950/80 backdrop-blur-md border border-white/10 transition-all hover:scale-110 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
             :class="isFavorited(movie.id) ? 'text-cinema-crimson' : 'text-gray-400 hover:text-white'"
             title="Thích phim này"
           >
-            <Heart class="w-4 h-4" :class="{'fill-cinema-crimson text-cinema-crimson': isFavorited(movie.id)}" />
+            <Heart
+              class="w-4 h-4"
+              :class="{ 'fill-cinema-crimson text-cinema-crimson': isFavorited(movie.id), 'animate-pulse': isToggling[movie.id] }"
+            />
           </button>
         </div>
 
@@ -211,6 +215,7 @@ import { Film, Search, Heart, Ticket } from 'lucide-vue-next'
 const authStore = useAuthStore()
 const movies = ref([])
 const favoriteMovieIds = ref([])
+const isToggling = ref({})
 const loading = ref(true)
 
 const activeTab = ref('Đang chiếu')
@@ -298,6 +303,9 @@ const handleToggleFavorite = async (movieId) => {
     alert('Vui lòng đăng nhập để lưu phim vào danh sách yêu thích!')
     return
   }
+  if (isToggling.value[movieId]) return
+
+  isToggling.value[movieId] = true
   try {
     const res = await api.post(`/favorites/toggle/${movieId}`)
     if (res.data.is_favorite) {
@@ -307,6 +315,8 @@ const handleToggleFavorite = async (movieId) => {
     }
   } catch (err) {
     alert(err.response?.data?.message || 'Lỗi thao tác yêu thích')
+  } finally {
+    isToggling.value[movieId] = false
   }
 }
 
