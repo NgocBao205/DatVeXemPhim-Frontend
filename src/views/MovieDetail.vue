@@ -8,10 +8,10 @@
 
     <template v-else-if="movie">
       <!-- Movie Banner & Backdrop Info -->
-      <section class="relative overflow-hidden rounded-3xl bg-cinema-900/90 border border-gray-800 p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
+      <section class="relative overflow-hidden rounded-3xl bg-cinema-900/90 border border-gray-800 p-6 sm:p-8 lg:p-10 shadow-2xl backdrop-blur-xl">
         <div class="flex flex-col md:flex-row gap-8 items-start">
-          <!-- Poster -->
-          <div class="w-full md:w-72 shrink-0 aspect-[2/3] rounded-2xl overflow-hidden bg-cinema-950 border border-gray-700/60 shadow-2xl">
+          <!-- Poster (md:w-72 => cao 432px, lg:w-80 => cao 480px) -->
+          <div class="w-full md:w-72 lg:w-80 shrink-0 aspect-[2/3] rounded-2xl overflow-hidden bg-cinema-950 border border-gray-700/60 shadow-2xl">
             <img 
               :src="movie.poster_url || 'https://via.placeholder.com/500x750?text=No+Poster'" 
               :alt="movie.title"
@@ -19,8 +19,9 @@
             />
           </div>
 
-          <!-- Metadata -->
-          <div class="flex-grow space-y-4">
+          <!-- Metadata: Tự động cuộn nếu cao vượt quá Poster -->
+          <div class="flex-grow min-w-0 space-y-4 md:max-h-[432px] lg:max-h-[480px] md:overflow-y-auto md:pr-2 custom-scrollbar">
+            <!-- Hàng 1: Trạng thái, Thời lượng & Ngày phát hành -->
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-cinema-crimson text-white">
                 {{ movie.status }}
@@ -29,8 +30,16 @@
                 <Clock class="w-3.5 h-3.5 text-cinema-gold" />
                 {{ movie.duration }} phút
               </span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 text-gray-300 flex items-center gap-1.5">
+                <Calendar class="w-3.5 h-3.5 text-cinema-gold" />
+                Ra mắt: {{ movie.release_date ? formatDate(movie.release_date) : 'Đang cập nhật' }}
+              </span>
+            </div>
+
+            <!-- Hàng 2: Danh sách thể loại phim -->
+            <div v-if="movie.genres && movie.genres.length > 0" class="flex flex-wrap items-center gap-2">
               <span 
-                v-for="genre in (movie.genres || [])" 
+                v-for="genre in movie.genres" 
                 :key="genre" 
                 class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20"
               >
@@ -42,26 +51,47 @@
               {{ movie.title }}
             </h1>
 
+            <!-- Đánh giá phim (TMDB & Khán giả tại rạp) -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cinema-950/90 border border-amber-500/30 text-xs">
+                <Star class="w-4 h-4 text-amber-400 fill-amber-400" />
+                <span class="font-black text-amber-400">
+                  {{ movie.vote_average ? Number(movie.vote_average).toFixed(1) : '0.0' }}/10
+                </span>
+                <span class="text-gray-400 font-medium">Điểm TMDB</span>
+              </div>
+
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cinema-950/90 border border-cinema-crimson/30 text-xs">
+                <Star class="w-4 h-4 text-cinema-crimson fill-cinema-crimson" />
+                <template v-if="averageUserRating">
+                  <span class="font-black text-white">{{ averageUserRating }}/5</span>
+                  <span class="text-gray-400 font-medium">({{ totalReviewCount }} đánh giá tại rạp)</span>
+                </template>
+                <span v-else class="text-gray-400 font-medium">Chưa có đánh giá tại rạp</span>
+              </div>
+            </div>
+
+            <!-- Toàn bộ mô tả phim -->
             <p class="text-sm text-gray-300 leading-relaxed max-w-3xl">
               {{ movie.overview || 'Chưa có thông tin tóm tắt.' }}
             </p>
 
             <!-- Cast Section -->
-            <div v-if="movie.actors && movie.actors.length > 0" class="pt-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Dàn Diễn Viên Chính</h4>
-              <div class="flex flex-wrap gap-3">
+            <div v-if="movie.actors && movie.actors.length > 0" class="pt-1">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">Dàn Diễn Viên Chính</h4>
+              <div class="flex flex-wrap gap-2.5">
                 <div 
                   v-for="actor in movie.actors" 
                   :key="actor.id"
-                  class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-cinema-950/80 border border-gray-800"
+                  class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-cinema-950/80 border border-gray-800 hover:border-gray-700 transition-colors"
                 >
                   <img 
                     :src="actor.avatar_url || 'https://via.placeholder.com/100x100?text=Actor'" 
-                    class="w-8 h-8 rounded-full object-cover border border-gray-700"
+                    class="w-8 h-8 rounded-full object-cover border border-gray-700 shrink-0"
                   />
-                  <div class="text-left">
-                    <div class="text-xs font-bold text-gray-200">{{ actor.name }}</div>
-                    <div class="text-[10px] text-gray-400 truncate max-w-[100px]">{{ actor.character_name || 'Diễn viên' }}</div>
+                  <div class="text-left min-w-0">
+                    <div class="text-xs font-bold text-gray-200 truncate max-w-[115px]">{{ actor.name }}</div>
+                    <div class="text-[10px] text-gray-400 truncate max-w-[115px]">{{ actor.character_name || 'Diễn viên' }}</div>
                   </div>
                 </div>
               </div>
@@ -113,11 +143,16 @@
 
       <!-- Reviews Section with Spoiler Blur Shield -->
       <section class="space-y-6">
-        <div class="border-b border-gray-800 pb-3 flex items-center justify-between">
-          <h2 class="text-2xl font-black text-white flex items-center gap-2.5">
-            <MessageSquare class="w-6 h-6 text-cinema-crimson" />
-            Đánh Giá & Bình Luận
-          </h2>
+        <div class="border-b border-gray-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <h2 class="text-2xl font-black text-white flex items-center gap-2.5">
+              <MessageSquare class="w-6 h-6 text-cinema-crimson" />
+              Đánh Giá & Bình Luận
+            </h2>
+            <span v-if="averageUserRating" class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-400">
+              ★ {{ averageUserRating }}/5 ({{ totalReviewCount }} lượt)
+            </span>
+          </div>
           <span class="text-xs text-gray-400">Được bảo vệ bởi AI Spoiler Shield</span>
         </div>
 
@@ -207,7 +242,7 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import dayjs from 'dayjs'
@@ -216,7 +251,8 @@ import {
   Calendar, 
   MessageSquare, 
   Send, 
-  EyeOff 
+  EyeOff,
+  Star
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -234,6 +270,21 @@ const submittingReview = ref(false)
 const formatPrice = (val) => Number(val).toLocaleString('vi-VN') + ' đ'
 const formatTime = (date) => dayjs(date).format('HH:mm')
 const formatDate = (date) => dayjs(date).format('DD/MM/YYYY')
+
+const averageUserRating = computed(() => {
+  if (movie.value?.user_rating && Number(movie.value.user_rating) > 0) {
+    return Number(movie.value.user_rating).toFixed(1)
+  }
+  if (reviews.value.length > 0) {
+    const sum = reviews.value.reduce((acc, r) => acc + Number(r.rating || 0), 0)
+    return (sum / reviews.value.length).toFixed(1)
+  }
+  return null
+})
+
+const totalReviewCount = computed(() => {
+  return movie.value?.review_count ?? reviews.value.length
+})
 
 const fetchData = async (id = route.params.id) => {
   loading.value = true
@@ -256,7 +307,6 @@ const fetchData = async (id = route.params.id) => {
 const scrollToShowtimesIfNeeded = async () => {
   if (route.hash === '#showtimes') {
     await nextTick()
-    // Đợi thêm 1 nhịp ngắn để ảnh poster/backdrop ổn định chiều cao
     setTimeout(() => {
       const target = showtimesSectionRef.value || document.getElementById('showtimes')
       if (target) {
@@ -290,9 +340,13 @@ const handleSubmitReview = async () => {
     alert(res.data.message)
     newContent.value = ''
     newRating.value = 5
-    // Reload reviews
-    const revRes = await api.get(`/reviews/movie/${currentMovieId}`)
+    // Tải lại danh sách đánh giá và điểm trung bình mới nhất của phim
+    const [revRes, movieRes] = await Promise.all([
+      api.get(`/reviews/movie/${currentMovieId}`),
+      api.get(`/movies/${currentMovieId}`)
+    ])
     reviews.value = revRes.data.map(r => ({ ...r, revealed: false }))
+    movie.value = movieRes.data
   } catch (err) {
     alert(err.response?.data?.message || 'Vui lòng đăng nhập để bình luận!')
   } finally {
@@ -300,3 +354,19 @@ const handleSubmitReview = async () => {
   }
 }
 </script>
+
+<style scoped>
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.25);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.45);
+}
+</style>
