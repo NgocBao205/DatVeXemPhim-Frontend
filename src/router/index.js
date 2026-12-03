@@ -47,7 +47,8 @@ const routes = [
       {
         path: 'login',
         name: 'Login',
-        component: () => import('../views/Login.vue')
+        component: () => import('../views/Login.vue'),
+        meta: { guestOnly: true }
       },
       {
         path: 'booking/:id',
@@ -75,7 +76,8 @@ const routes = [
   {
     path: '/portal-qtv-99x', 
     name: 'AdminLogin',
-    component: () => import('../views/AdminLogin.vue')
+    component: () => import('../views/AdminLogin.vue'),
+    meta: { guestOnly: true }
   },
   {
     path: '/admin',
@@ -139,7 +141,6 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  // Tự động cuộn lên đầu trang mỗi khi chuyển route (Khắc phục Scroll Position Persistence)
   scrollBehavior(to, from, savedPosition) {
     if (to.hash) {
       return { el: to.hash, behavior: 'smooth' }
@@ -156,15 +157,30 @@ const router = createRouter({
 router.beforeEach((to) => {
   const token = localStorage.getItem('token')
   const userRole = localStorage.getItem('userRole')
+  const isAuthenticated = Boolean(token && token !== 'null' && token !== 'undefined')
+
+  // Nếu đã đăng nhập mà cố truy cập /login hoặc /portal-qtv-99x -> điều hướng thẳng vào trang chính
+  if (to.matched.some(record => record.meta.guestOnly) && isAuthenticated) {
+    if (to.name === 'AdminLogin') {
+      return userRole === 'Admin' ? { path: '/admin/dashboard' } : { name: 'Forbidden' }
+    }
+    if (userRole === 'Admin') {
+      return { path: '/admin/dashboard' }
+    }
+    if (userRole === 'Staff') {
+      return { path: '/staff/pos' }
+    }
+    return { path: '/' }
+  }
 
   if (to.matched.some(record => record.meta.requiresAuth)) {
-    if (!token) {
+    if (!isAuthenticated) {
       return { path: '/login', query: { redirect: to.fullPath } }
     }
   }
 
   if (to.matched.some(record => record.meta.requiresAdmin)) {
-    if (!token) {
+    if (!isAuthenticated) {
       return { path: '/portal-qtv-99x', query: { redirect: to.fullPath } }
     }
     if (userRole !== 'Admin') {
@@ -173,7 +189,7 @@ router.beforeEach((to) => {
   }
 
   if (to.matched.some(record => record.meta.requiresStaff)) {
-    if (!token) {
+    if (!isAuthenticated) {
       return { path: '/login', query: { redirect: to.fullPath } }
     }
     if (userRole !== 'Staff' && userRole !== 'Admin') {

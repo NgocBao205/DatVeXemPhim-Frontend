@@ -165,7 +165,7 @@
               ★ {{ averageUserRating }}/5 ({{ totalReviewCount }} lượt)
             </span>
           </div>
-          <span class="text-xs text-gray-400">Chỉ khán giả đã mua vé mới có thể đánh giá • AI Spoiler Shield</span>
+          <span class="text-xs text-gray-400">Chỉ khán giả đã mua vé mới có thể đánh giá • AI Toxic & Spoiler Shield</span>
         </div>
 
         <!-- TRƯỜNG HỢP 1: Chưa đăng nhập -->
@@ -255,11 +255,16 @@
 
             <textarea 
               v-model="newContent"
+              @input="reviewError = ''"
               required
               rows="3"
-              placeholder="Chia sẻ cảm xúc của bạn (AI sẽ tự động lọc cảnh báo spoiler)..."
+              placeholder="Chia sẻ cảm xúc của bạn (AI tự động chặn ngôn từ toxic và làm mờ spoiler)..."
               class="w-full px-4 py-3 rounded-xl bg-cinema-950 border border-gray-700 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-cinema-crimson"
             ></textarea>
+
+            <p v-if="reviewError" class="text-xs text-red-400 bg-red-500/10 border border-red-500/30 px-3.5 py-2 rounded-xl">
+              {{ reviewError }}
+            </p>
 
             <div class="flex items-center gap-2.5">
               <button
@@ -353,23 +358,31 @@
             <!-- Khu vực Thảo luận & Trả lời lồng nhau (mở khi bấm nút Thảo luận) -->
             <div v-if="review.showComments" class="pt-2 space-y-3">
               <!-- Ô viết bình luận mới vào bài đánh giá này -->
-              <form v-if="authStore.isAuthenticated" @submit.prevent="handleAddComment(review)" class="flex items-center gap-2">
-                <input
-                  v-model="review.newCommentText"
-                  type="text"
-                  required
-                  placeholder="Viết bình luận thảo luận (AI sẽ tự động lọc cảnh báo spoiler)..."
-                  class="flex-1 px-3.5 py-2 rounded-xl bg-cinema-950 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-crimson"
-                />
-                <button
-                  type="submit"
-                  :disabled="review.submittingComment || !review.newCommentText?.trim()"
-                  class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0"
-                >
-                  <Send class="w-3 h-3" />
-                  <span>{{ review.submittingComment ? 'AI duyệt...' : 'Bình luận' }}</span>
-                </button>
-              </form>
+              <template v-if="authStore.isAuthenticated">
+                <form @submit.prevent="handleAddComment(review)" class="flex items-center gap-2">
+                  <input
+                    v-model="review.newCommentText"
+                    @input="review.commentError = ''"
+                    type="text"
+                    required
+                    placeholder="Viết bình luận thảo luận (AI tự động chặn toxic & lọc spoiler)..."
+                    class="flex-1 px-3.5 py-2 rounded-xl bg-cinema-950 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-crimson"
+                  />
+                  <button
+                    type="submit"
+                    :disabled="review.submittingComment || !review.newCommentText?.trim()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0"
+                  >
+                    <Send class="w-3 h-3" />
+                    <span>{{ review.submittingComment ? 'AI duyệt...' : 'Bình luận' }}</span>
+                  </button>
+                </form>
+
+                <p v-if="review.commentError" class="text-[11px] text-red-400 bg-red-500/10 border border-red-500/30 px-3 py-1.5 rounded-lg">
+                  {{ review.commentError }}
+                </p>
+              </template>
+
               <p v-else class="text-[11px] text-gray-500 italic">
                 <router-link :to="`/login?redirect=/movie/${movie.id}`" class="text-cinema-gold hover:underline">Đăng nhập</router-link>
                 để tham gia thảo luận.
@@ -472,6 +485,7 @@ const authStore = useAuthStore()
 const newRating = ref(5)
 const newContent = ref('')
 const submittingReview = ref(false)
+const reviewError = ref('')
 
 const formatPrice = (val) => Number(val).toLocaleString('vi-VN') + ' đ'
 const formatTime = (date) => dayjs(date).format('HH:mm')
@@ -500,6 +514,7 @@ const mapReviewItem = (r) => ({
   loadingComments: false,
   comments: [],
   newCommentText: '',
+  commentError: '',
   submittingComment: false
 })
 
@@ -532,6 +547,7 @@ const toggleComments = async (review) => {
 const handleAddComment = async (review) => {
   if (!review.newCommentText?.trim()) return
   review.submittingComment = true
+  review.commentError = ''
   try {
     await api.post(`/reviews/${review.id}/comments`, {
       content: review.newCommentText.trim(),
@@ -540,7 +556,7 @@ const handleAddComment = async (review) => {
     review.newCommentText = ''
     await loadReviewComments(review)
   } catch (err) {
-    alert(err.response?.data?.message || 'Không thể gửi bình luận!')
+    review.commentError = err.response?.data?.message || 'Không thể gửi bình luận!'
   } finally {
     review.submittingComment = false
   }
@@ -576,6 +592,7 @@ const fetchEligibility = async (id = route.params.id) => {
 
 const startEditReview = () => {
   if (!userExistingReview.value) return
+  reviewError.value = ''
   newRating.value = userExistingReview.value.rating
   newContent.value = userExistingReview.value.content
   isEditingReview.value = true
@@ -583,6 +600,7 @@ const startEditReview = () => {
 
 const cancelEditReview = () => {
   isEditingReview.value = false
+  reviewError.value = ''
   newRating.value = 5
   newContent.value = ''
 }
@@ -670,6 +688,7 @@ watch(() => authStore.isAuthenticated, async () => {
 const handleSubmitReview = async () => {
   const currentMovieId = route.params.id
   submittingReview.value = true
+  reviewError.value = ''
   try {
     const res = await api.post('/reviews', {
       movie_id: currentMovieId,
@@ -689,7 +708,7 @@ const handleSubmitReview = async () => {
     reviews.value = revRes.data.map(mapReviewItem)
     movie.value = movieRes.data
   } catch (err) {
-    alert(err.response?.data?.message || 'Vui lòng đăng nhập để bình luận!')
+    reviewError.value = err.response?.data?.message || 'Không thể gửi đánh giá!'
   } finally {
     submittingReview.value = false
   }

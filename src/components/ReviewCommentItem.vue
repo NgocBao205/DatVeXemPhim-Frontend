@@ -63,40 +63,43 @@
         </div>
       </div>
 
-      <!-- Thanh hành động Trả lời -->
-      <div v-if="authStore.isAuthenticated" class="pt-0.5">
-        <button
-          type="button"
-          @click="showReplyForm = !showReplyForm"
-          class="text-[11px] font-semibold text-gray-400 hover:text-cinema-gold flex items-center gap-1 transition-colors"
-        >
-          <CornerDownRight class="w-3 h-3" />
-          <span>{{ showReplyForm ? 'Hủy trả lời' : 'Trả lời' }}</span>
-        </button>
-      </div>
+    <!-- Thanh hành động Trả lời -->
+    <div v-if="authStore.isAuthenticated" class="pt-0.5">
+    <button
+        type="button"
+        @click="toggleReplyForm"
+        class="text-[11px] font-semibold text-gray-400 hover:text-cinema-gold flex items-center gap-1 transition-colors"
+    >
+        <CornerDownRight class="w-3 h-3" />
+        <span>{{ showReplyForm ? 'Hủy trả lời' : 'Trả lời' }}</span>
+    </button>
+    </div>
 
-      <!-- Form nhập phản hồi lồng nhau -->
-      <form
-        v-if="showReplyForm && authStore.isAuthenticated"
-        @submit.prevent="handleReplySubmit"
-        class="flex items-center gap-2 pt-1"
-      >
+    <!-- Form nhập phản hồi lồng nhau -->
+    <div v-if="showReplyForm && authStore.isAuthenticated" class="space-y-1.5 pt-1">
+    <form @submit.prevent="handleReplySubmit" class="flex items-center gap-2">
         <input
-          v-model="replyText"
-          type="text"
-          required
-          placeholder="Viết phản hồi (AI tự động lọc cảnh báo spoiler)..."
-          class="flex-1 px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-crimson"
+        v-model="replyText"
+        @input="replyError = ''"
+        type="text"
+        required
+        placeholder="Viết phản hồi (AI tự động chặn toxic & lọc spoiler)..."
+        class="flex-1 px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-crimson"
         />
         <button
-          type="submit"
-          :disabled="submittingReply || !replyText.trim()"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover disabled:opacity-50 transition-all flex items-center gap-1 shrink-0"
+        type="submit"
+        :disabled="submittingReply || !replyText.trim()"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-cinema-crimson hover:bg-cinema-crimsonHover disabled:opacity-50 transition-all flex items-center gap-1 shrink-0"
         >
-          <Send class="w-3 h-3" />
-          <span>{{ submittingReply ? 'AI duyệt...' : 'Gửi' }}</span>
+        <Send class="w-3 h-3" />
+        <span>{{ submittingReply ? 'AI duyệt...' : 'Gửi' }}</span>
         </button>
-      </form>
+    </form>
+
+    <p v-if="replyError" class="text-[11px] text-red-400 bg-red-500/10 border border-red-500/30 px-2.5 py-1 rounded-lg">
+        {{ replyError }}
+    </p>
+    </div>
     </div>
 
     <!-- Đệ quy render các phản hồi con -->
@@ -143,6 +146,7 @@ const revealed = ref(false)
 const showReplyForm = ref(false)
 const replyText = ref('')
 const submittingReply = ref(false)
+const replyError = ref('')
 
 watch(
   () => [props.comment.id, props.comment.is_spoiler],
@@ -150,6 +154,11 @@ watch(
     revealed.value = false
   }
 )
+
+const toggleReplyForm = () => {
+  showReplyForm.value = !showReplyForm.value
+  replyError.value = ''
+}
 
 const formatDateTime = (date) => dayjs(date).format('DD/MM/YYYY HH:mm')
 
@@ -164,6 +173,7 @@ const canDelete = computed(() => {
 const handleReplySubmit = async () => {
   if (!replyText.value.trim()) return
   submittingReply.value = true
+  replyError.value = ''
   try {
     await api.post(`/reviews/${props.reviewId}/comments`, {
       content: replyText.value.trim(),
@@ -173,7 +183,7 @@ const handleReplySubmit = async () => {
     showReplyForm.value = false
     emit('reply-submitted')
   } catch (err) {
-    alert(err.response?.data?.message || 'Không thể gửi phản hồi!')
+    replyError.value = err.response?.data?.message || 'Không thể gửi phản hồi!'
   } finally {
     submittingReply.value = false
   }
