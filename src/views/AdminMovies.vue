@@ -419,7 +419,7 @@
                       <span 
                         v-for="g in (m.genres || []).slice(0, 2)" 
                         :key="g"
-                        class="text-[9px] px-1.5 py-0.2 rounded bg-gray-800 text-gray-400"
+                        class="text-[9px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400"
                       >
                         {{ g }}
                       </span>

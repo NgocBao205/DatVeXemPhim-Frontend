@@ -507,10 +507,6 @@ const hotMovies = computed(() => {
     .slice(0, 5)
 })
 
-const currentSlideMovie = computed(() => {
-  return hotMovies.value[currentSlideIndex.value] || movies.value[0] || {}
-})
-
 const nextSlide = () => {
   if (hotMovies.value.length === 0) return
   currentSlideIndex.value = (currentSlideIndex.value + 1) % hotMovies.value.length

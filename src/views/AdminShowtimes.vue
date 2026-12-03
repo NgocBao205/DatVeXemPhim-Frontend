@@ -523,13 +523,28 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button @click="fetchShowtimes(pagination.page - 1, true)" :disabled="pagination.page <= 1">
+          <button
+            @click="fetchShowtimes(pagination.page - 1, true)"
+            :disabled="pagination.page <= 1 || loadingShowtimes"
+            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          >
             Trang trước
           </button>
-          <button v-for="p in visiblePages" :key="p" @click="fetchShowtimes(p, true)">
+          <button
+            v-for="p in visiblePages"
+            :key="p"
+            @click="fetchShowtimes(p, true)"
+            :disabled="loadingShowtimes"
+            class="w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center"
+            :class="p === pagination.page ? 'bg-cinema-crimson text-white shadow-sm' : 'bg-cinema-900 border border-gray-700 text-gray-300 hover:bg-gray-800'"
+          >
             {{ p }}
           </button>
-          <button @click="fetchShowtimes(pagination.page + 1, true)" :disabled="pagination.page >= pagination.totalPages">
+          <button
+            @click="fetchShowtimes(pagination.page + 1, true)"
+            :disabled="pagination.page >= pagination.totalPages || loadingShowtimes"
+            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          >
             Trang sau
           </button>
         </div>
@@ -552,8 +567,7 @@ import {
   Pencil, 
   Trash2, 
   Ban, 
-  AlertTriangle, 
-  CalendarX, 
+  AlertTriangle,
   Plus 
 } from 'lucide-vue-next'
 

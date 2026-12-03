@@ -236,7 +236,6 @@ const formatTime = (date) => dayjs(date).format('HH:mm')
 const formatDate = (date) => dayjs(date).format('DD/MM/YYYY')
 
 const fetchData = async (id = route.params.id) => {
-  if (!id) return
   loading.value = true
   try {
     const [movieRes, stRes, revRes] = await Promise.all([
@@ -269,11 +268,9 @@ const scrollToShowtimesIfNeeded = async () => {
 
 onMounted(async () => {
   await fetchData()
-  // Chỉ cuộn sau khi cả thông tin phim và lịch chiếu đã có dữ liệu
   await scrollToShowtimesIfNeeded()
 })
 
-// Hỗ trợ trường hợp đang ở sẵn trang MovieDetail nhưng bấm đổi phim khác có #showtimes
 watch(() => route.params.id, async (newId) => {
   if (newId) {
     await fetchData(newId)

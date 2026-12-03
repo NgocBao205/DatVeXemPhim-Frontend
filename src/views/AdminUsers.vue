@@ -104,7 +104,7 @@
                   <div>
                     <div class="font-bold text-white flex items-center gap-1.5">
                       {{ u.full_name }}
-                      <span v-if="isCurrentUser(u)" class="text-[9px] px-1.5 py-0.2 rounded bg-cinema-crimson/20 text-cinema-crimson font-bold border border-cinema-crimson/30">
+                      <span v-if="isCurrentUser(u)" class="text-[9px] px-1.5 py-0.5 rounded bg-cinema-crimson/20 text-cinema-crimson font-bold border border-cinema-crimson/30">
                         Bạn
                       </span>
                     </div>
