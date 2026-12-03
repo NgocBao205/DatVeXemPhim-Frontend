@@ -51,13 +51,24 @@
 
           <div>
             <label class="block font-bold uppercase tracking-wider text-gray-300 mb-1.5">Mật khẩu xác thực</label>
-            <input
-              v-model="password"
-              type="password"
-              required
-              placeholder="••••••••"
-              class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all"
-            />
+            <div class="relative">
+              <input
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                required
+                placeholder="••••••••"
+                class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                :aria-label="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-amber-400 transition-colors focus:outline-none"
+              >
+                <EyeOff v-if="showPassword" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <button
@@ -85,7 +96,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import CinemaPosterWall from '../components/CinemaPosterWall.vue'
-import { ShieldAlert, AlertCircle, Loader2 } from 'lucide-vue-next'
+import { ShieldAlert, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -95,6 +106,7 @@ const password = ref('')
 const fax_number = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
+const showPassword = ref(false)
 
 const handleAdminLogin = async () => {
   errorMessage.value = ''

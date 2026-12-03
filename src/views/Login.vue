@@ -98,12 +98,23 @@
               <label class="block font-bold uppercase tracking-wider text-gray-300 mb-1.5">
                 Mật Khẩu Mới (≥8 ký tự & có ký tự đặc biệt) <span class="text-cinema-crimson">*</span>
               </label>
-              <input
-                v-model="resetForm.new_password"
-                type="password"
-                placeholder="••••••••"
-                class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white focus:outline-none focus:border-cinema-gold"
-              />
+              <div class="relative">
+                <input
+                  v-model="resetForm.new_password"
+                  :type="showNewPassword ? 'text' : 'password'"
+                  placeholder="••••••••"
+                  class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white focus:outline-none focus:border-cinema-gold transition-all"
+                />
+                <button
+                  type="button"
+                  @click="showNewPassword = !showNewPassword"
+                  :aria-label="showNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-cinema-gold transition-colors focus:outline-none"
+                >
+                  <EyeOff v-if="showNewPassword" class="w-4 h-4" />
+                  <Eye v-else class="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <button
@@ -217,14 +228,51 @@
                 Tối thiểu 8 ký tự & có ký tự đặc biệt
               </span>
             </div>
-            <input
-              v-model="form.password"
-              type="password"
-              required
-              :minlength="isRegister ? 8 : 1"
-              placeholder="••••••••"
-              class="w-full px-4 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-cinema-gold transition-all"
-            />
+            <div class="relative">
+              <input
+                v-model="form.password"
+                :type="showPassword ? 'text' : 'password'"
+                required
+                :minlength="isRegister ? 8 : 1"
+                placeholder="••••••••"
+                class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-cinema-gold transition-all"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                :aria-label="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-cinema-gold transition-colors focus:outline-none"
+              >
+                <EyeOff v-if="showPassword" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Password (Register only) -->
+          <div v-if="isRegister">
+            <label class="block font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              Xác nhận mật khẩu <span class="text-cinema-crimson">*</span>
+            </label>
+            <div class="relative">
+              <input
+                v-model="form.confirm_password"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                required
+                minlength="8"
+                placeholder="••••••••"
+                class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-cinema-950/80 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-cinema-gold transition-all"
+              />
+              <button
+                type="button"
+                @click="showConfirmPassword = !showConfirmPassword"
+                :aria-label="showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-cinema-gold transition-colors focus:outline-none"
+              >
+                <EyeOff v-if="showConfirmPassword" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <!-- Submit Button -->
@@ -274,7 +322,7 @@ import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import dayjs from 'dayjs'
 import CinemaPosterWall from '../components/CinemaPosterWall.vue'
-import { Clapperboard, AlertCircle, CheckCircle2, Loader2 } from 'lucide-vue-next'
+import { Clapperboard, AlertCircle, CheckCircle2, Loader2, Eye, EyeOff } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -287,6 +335,10 @@ const resetForm = reactive({
   otp: '',
   new_password: ''
 })
+
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+const showNewPassword = ref(false)
 
 const loading = ref(false)
 const errorMessage = ref('')
@@ -303,12 +355,17 @@ const form = reactive({
   phone: '',
   date_of_birth: '',
   password: '',
+  confirm_password: '',
   fax_number: '' // Honeypot field
 })
 
 const toggleMode = () => {
   isRegister.value = !isRegister.value
   showForgotPassword.value = false
+  showPassword.value = false
+  showConfirmPassword.value = false
+  showNewPassword.value = false
+  form.confirm_password = ''
   errorMessage.value = ''
   successMessage.value = ''
   suggestAdminPortal.value = false
@@ -318,12 +375,18 @@ const openForgotPassword = () => {
   showForgotPassword.value = true
   forgotStep.value = 1
   forgotEmail.value = form.email || ''
+  showPassword.value = false
+  showConfirmPassword.value = false
+  showNewPassword.value = false
   errorMessage.value = ''
   successMessage.value = ''
 }
 
 const backToLogin = () => {
   showForgotPassword.value = false
+  showPassword.value = false
+  showConfirmPassword.value = false
+  showNewPassword.value = false
   errorMessage.value = ''
   successMessage.value = ''
 }
@@ -365,6 +428,7 @@ const handleResetPassword = async () => {
     })
     alert(res.data.message || 'Đổi mật khẩu thành công!')
     showForgotPassword.value = false
+    showNewPassword.value = false
     form.email = forgotEmail.value
     form.password = resetForm.new_password
   } catch (err) {
@@ -487,6 +551,13 @@ const handleSubmit = async () => {
     const specialCharRegex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/
     if (!specialCharRegex.test(form.password)) {
       errorMessage.value = 'Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt (!, @, #, $, %,...)'
+      loading.value = false
+      return
+    }
+
+    // 5. Kiểm tra Xác nhận mật khẩu
+    if (form.password !== form.confirm_password) {
+      errorMessage.value = 'Mật khẩu xác nhận không trùng khớp'
       loading.value = false
       return
     }
