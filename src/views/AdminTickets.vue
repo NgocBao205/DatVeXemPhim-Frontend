@@ -1,6 +1,7 @@
 <template>
   <div class="space-y-8">
-    <div class="border-b border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- Header (Đề mục cha để cuộn mượt về khi chuyển trang) -->
+    <div ref="sectionHeaderRef" class="border-b border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 scroll-mt-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-cinema-crimson">Giao Dịch Bán Vé</span>
         <h1 class="text-2xl font-black text-white flex items-center gap-2.5 mt-1">
@@ -8,18 +9,40 @@
           Quản Lý Vé & Đơn Đặt Hàng
         </h1>
       </div>
-      <div class="flex items-center gap-3">
-        <input 
-          v-model="searchKey" 
-          type="text" 
-          placeholder="Tìm theo mã vé, tên khách, phim..." 
-          class="px-4 py-2 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-gold"
-        />
-        <button 
-          @click="fetchTickets" 
-          class="px-3 py-2 rounded-xl bg-cinema-800 text-xs font-bold text-gray-200 hover:text-white"
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Filter Status -->
+        <select
+          v-model="statusFilter"
+          @change="handleFilterChange"
+          class="px-3 py-2 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-cinema-gold"
         >
-          Làm mới
+          <option value="">Tất cả trạng thái</option>
+          <option value="Đã thanh toán">Đã thanh toán</option>
+          <option value="Đã xác nhận vào rạp">Đã xác nhận vào rạp</option>
+          <option value="Hủy">Hủy</option>
+        </select>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <input 
+            v-model="searchKey" 
+            @input="handleSearchInput"
+            type="text" 
+            placeholder="Tìm theo mã vé, tên khách, phim..." 
+            class="pl-8 pr-4 py-2 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cinema-gold w-56 sm:w-64"
+          />
+          <Search class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+        </div>
+
+        <!-- Refresh Button -->
+        <button 
+          @click="fetchTickets(pagination.page, false)" 
+          :disabled="loadingTickets"
+          class="px-3 py-2 rounded-xl bg-cinema-800 border border-gray-700 text-xs font-bold text-gray-200 hover:text-white disabled:opacity-50 transition-all flex items-center gap-1.5"
+        >
+          <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin text-cinema-gold': loadingTickets }" />
+          <span>Làm mới</span>
         </button>
       </div>
     </div>
@@ -40,8 +63,16 @@
               <th class="py-3.5 px-4">Trạng Thái</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-800/60">
-            <tr v-for="t in filteredTickets" :key="t.id" class="hover:bg-gray-800/30 transition-colors">
+          <tbody 
+            class="divide-y divide-gray-800/60 transition-opacity"
+            :class="{ 'opacity-50 pointer-events-none': loadingTickets }"
+          >
+            <tr v-if="!loadingTickets && paginatedTickets.length === 0">
+              <td colspan="8" class="py-12 text-center text-gray-500">
+                Không tìm thấy đơn đặt vé nào phù hợp.
+              </td>
+            </tr>
+            <tr v-for="t in paginatedTickets" :key="t.id" class="hover:bg-gray-800/30 transition-colors">
               <td class="py-3 px-4 font-mono font-bold text-cinema-gold">#CINE-{{ t.id }}</td>
               <td class="py-3 px-4">
                 <div class="font-bold text-white">{{ t.customer_name }}</div>
@@ -71,42 +102,182 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Pagination Footer -->
+      <div class="px-4 py-3 bg-cinema-950/80 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+        <div>
+          Hiển thị trang <span class="font-bold text-white">{{ pagination.page }}</span> / {{ totalPages }} 
+          (Tổng cộng {{ totalItems }} vé)
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button 
+            @click="changePage(pagination.page - 1)"
+            :disabled="pagination.page <= 1 || loadingTickets"
+            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          >
+            Trang trước
+          </button>
+
+          <button 
+            v-for="p in visiblePages" 
+            :key="p"
+            @click="changePage(p)"
+            :disabled="loadingTickets"
+            class="w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center"
+            :class="p === pagination.page ? 'bg-cinema-crimson text-white shadow-sm' : 'bg-cinema-900 border border-gray-700 text-gray-300 hover:bg-gray-800'"
+          >
+            {{ p }}
+          </button>
+
+          <button 
+            @click="changePage(pagination.page + 1)"
+            :disabled="pagination.page >= totalPages || loadingTickets"
+            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          >
+            Trang sau
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import api from '../services/api'
 import dayjs from 'dayjs'
-import { Ticket } from 'lucide-vue-next'
+import { Ticket, Search, RotateCw } from 'lucide-vue-next'
 
 const tickets = ref([])
+const loadingTickets = ref(false)
+const isServerPaginated = ref(false)
 const searchKey = ref('')
+const statusFilter = ref('')
+const sectionHeaderRef = ref(null)
+let searchDebounce = null
+
+const pagination = reactive({
+  page: 1,
+  limit: 10,
+  total: 0,
+  totalPages: 1
+})
 
 const formatPrice = (v) => Number(v || 0).toLocaleString('vi-VN') + ' đ'
 const formatDateTime = (d) => dayjs(d).format('HH:mm DD/MM/YYYY')
 
-const fetchTickets = async () => {
+const fetchTickets = async (page = 1, shouldScroll = false) => {
+  if (page < 1) return
+  loadingTickets.value = true
   try {
-    const res = await api.get('/admin/tickets')
-    tickets.value = res.data
+    const params = {
+      page,
+      limit: pagination.limit
+    }
+    if (searchKey.value.trim()) params.search = searchKey.value.trim()
+    if (statusFilter.value) params.status = statusFilter.value
+
+    const res = await api.get('/admin/tickets', { params })
+    if (res.data?.data && res.data?.pagination) {
+      isServerPaginated.value = true
+      tickets.value = res.data.data
+      pagination.page = res.data.pagination.page
+      pagination.limit = res.data.pagination.limit || pagination.limit
+      pagination.total = res.data.pagination.total
+      pagination.totalPages = res.data.pagination.totalPages || 1
+    } else {
+      isServerPaginated.value = false
+      tickets.value = Array.isArray(res.data) ? res.data : []
+      pagination.page = page
+    }
+
+    if (shouldScroll) {
+      await nextTick()
+      sectionHeaderRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   } catch (err) {
     console.error('Lỗi lấy danh sách vé:', err)
+  } finally {
+    loadingTickets.value = false
   }
 }
 
 const filteredTickets = computed(() => {
-  if (!searchKey.value) return tickets.value
-  const q = searchKey.value.toLowerCase()
-  return tickets.value.filter(t => 
-    t.id.toString().includes(q) ||
-    (t.customer_name && t.customer_name.toLowerCase().includes(q)) ||
-    (t.movie_title && t.movie_title.toLowerCase().includes(q))
-  )
+  if (isServerPaginated.value) return tickets.value
+
+  return tickets.value.filter(t => {
+    if (statusFilter.value && t.status !== statusFilter.value) return false
+    if (!searchKey.value.trim()) return true
+
+    const q = searchKey.value.trim().toLowerCase()
+    return (
+      t.id?.toString().includes(q) ||
+      `#cine-${t.id}`.includes(q) ||
+      (t.booking_code && t.booking_code.toLowerCase().includes(q)) ||
+      (t.customer_name && t.customer_name.toLowerCase().includes(q)) ||
+      (t.customer_email && t.customer_email.toLowerCase().includes(q)) ||
+      (t.movie_title && t.movie_title.toLowerCase().includes(q)) ||
+      (t.seat_id && t.seat_id.toLowerCase().includes(q))
+    )
+  })
 })
 
+const totalItems = computed(() => {
+  return isServerPaginated.value ? pagination.total : filteredTickets.value.length
+})
+
+const totalPages = computed(() => {
+  if (isServerPaginated.value) return pagination.totalPages || 1
+  return Math.max(1, Math.ceil(filteredTickets.value.length / pagination.limit))
+})
+
+const paginatedTickets = computed(() => {
+  if (isServerPaginated.value) return tickets.value
+  const start = (pagination.page - 1) * pagination.limit
+  return filteredTickets.value.slice(start, start + pagination.limit)
+})
+
+const visiblePages = computed(() => {
+  const pages = []
+  const total = totalPages.value
+  const cur = pagination.page
+  const start = Math.max(1, cur - 2)
+  const end = Math.min(total, cur + 2)
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+  return pages
+})
+
+const changePage = async (targetPage) => {
+  if (targetPage < 1 || targetPage > totalPages.value || targetPage === pagination.page) return
+
+  if (isServerPaginated.value) {
+    await fetchTickets(targetPage, true)
+  } else {
+    pagination.page = targetPage
+    await nextTick()
+    sectionHeaderRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+const handleFilterChange = () => {
+  if (isServerPaginated.value) {
+    fetchTickets(1, false)
+  } else {
+    pagination.page = 1
+  }
+}
+
+const handleSearchInput = () => {
+  clearTimeout(searchDebounce)
+  searchDebounce = setTimeout(() => {
+    handleFilterChange()
+  }, 300)
+}
+
 onMounted(() => {
-  fetchTickets()
+  fetchTickets(1, false)
 })
 </script>

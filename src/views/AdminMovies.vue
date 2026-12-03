@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
-    <!-- Header -->
-    <div class="border-b border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- Header (Đề mục cha để cuộn mượt về khi chuyển trang) -->
+    <div ref="sectionHeaderRef" class="border-b border-gray-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 scroll-mt-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-cinema-gold">Khu Vực Quản Trị Phim</span>
         <h1 class="text-2xl font-black text-white flex items-center gap-2.5 mt-1">
@@ -13,7 +13,7 @@
         <!-- Filter Status Dropdown -->
         <select 
           v-model="statusFilter"
-          @change="fetchMovies(1)"
+          @change="fetchMovies(1, false)"
           class="px-3 py-2 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-cinema-gold"
         >
           <option value="">Tất cả trạng thái</option>
@@ -54,7 +54,7 @@
       </div>
     </div>
 
-    <!-- TMDB Import Modal with Autosuggest Search (z-[100]) -->
+    <!-- TMDB Import Modal with Autosuggest Search -->
     <div 
       v-if="showImportModal" 
       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -68,7 +68,6 @@
           <button @click="showImportModal = false" class="text-gray-400 hover:text-white p-1 rounded-lg">✕</button>
         </div>
 
-        <!-- Search TMDB by Name -->
         <div class="space-y-2">
           <label class="block text-xs font-bold uppercase tracking-wider text-gray-300">
             Tìm kiếm phim theo tên (Gợi ý trực tiếp từ TMDB)
@@ -86,7 +85,6 @@
           </div>
         </div>
 
-        <!-- Suggestion list from TMDB -->
         <div v-if="tmdbSuggestions.length > 0" class="space-y-2 max-h-60 overflow-y-auto border border-gray-800 rounded-xl p-2 bg-cinema-950/60">
           <div 
             v-for="item in tmdbSuggestions" 
@@ -112,7 +110,6 @@
           </div>
         </div>
 
-        <!-- Selected or Direct ID input -->
         <form @submit.prevent="handleImportTMDB" class="space-y-4 pt-2 border-t border-gray-800">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">Hoặc Nhập Trực Tiếp TMDB ID</label>
@@ -147,7 +144,7 @@
       </div>
     </div>
 
-    <!-- Manual Create & Edit Movie Modal (z-[100]) -->
+    <!-- Manual Create & Edit Movie Modal -->
     <div 
       v-if="showEditOrCreateModal" 
       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -162,7 +159,6 @@
         </div>
 
         <form @submit.prevent="handleSubmitMovieForm" class="space-y-4 text-xs">
-          <!-- Title & Duration -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label class="block font-bold uppercase text-gray-300 mb-1">Tên Phim <span class="text-cinema-crimson">*</span></label>
@@ -185,7 +181,6 @@
             </div>
           </div>
 
-          <!-- Age Rating, Release Date, Status -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-bold uppercase text-gray-300 mb-1">Phân loại độ tuổi</label>
@@ -223,7 +218,6 @@
             </div>
           </div>
 
-          <!-- Poster URL & Preview -->
           <div>
             <label class="block font-bold uppercase text-gray-300 mb-1">Poster URL (Link ảnh)</label>
             <div class="flex gap-3 items-center">
@@ -240,7 +234,6 @@
             </div>
           </div>
 
-          <!-- Trailer URL & Genres (If manual) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-bold uppercase text-gray-300 mb-1">Trailer URL (YouTube)</label>
@@ -262,7 +255,6 @@
             </div>
           </div>
 
-          <!-- Overview -->
           <div>
             <label class="block font-bold uppercase text-gray-300 mb-1">Tóm tắt nội dung phim</label>
             <textarea 
@@ -292,7 +284,7 @@
       </div>
     </div>
 
-    <!-- Movie Detail View Modal (z-[100]) -->
+    <!-- Movie Detail View Modal -->
     <div 
       v-if="selectedMovieDetail" 
       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -331,7 +323,6 @@
               <span class="text-gray-500 font-mono">• TMDB ID: {{ selectedMovieDetail.tmdb_id || 'N/A' }}</span>
             </div>
 
-            <!-- Distinct Ratings: TMDB vs CINEVIE -->
             <div class="p-2.5 rounded-xl bg-cinema-950 border border-gray-800 flex items-center justify-around text-center">
               <div>
                 <div class="text-[10px] text-gray-500 font-bold uppercase">Điểm TMDB</div>
@@ -372,7 +363,6 @@
           </div>
         </div>
 
-        <!-- Cast / Actors List -->
         <div v-if="selectedMovieDetail.actors && selectedMovieDetail.actors.length > 0">
           <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Dàn Diễn Viên</h4>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -392,7 +382,7 @@
       </div>
     </div>
 
-    <!-- Movies List Table with Inline Edit Button & Enhanced Columns -->
+    <!-- Movies List Table -->
     <div class="bg-cinema-900 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
@@ -408,9 +398,17 @@
               <th class="py-3.5 px-4 text-right">Thao Tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-800/60">
+          <!-- Giữ nguyên các dòng hiện tại khi đang tải (opacity-50) để không bị sập chiều cao gây nhảy trang -->
+          <tbody 
+            class="divide-y divide-gray-800/60 transition-opacity" 
+            :class="{ 'opacity-50 pointer-events-none': loadingMovies }"
+          >
+            <tr v-if="!loadingMovies && movies.length === 0">
+              <td colspan="8" class="py-12 text-center text-gray-500">
+                Không tìm thấy bộ phim nào phù hợp.
+              </td>
+            </tr>
             <tr v-for="m in movies" :key="m.id" class="hover:bg-gray-800/30 transition-colors">
-              <!-- Movie Title, TMDB ID & Genres tags -->
               <td class="py-3 px-4">
                 <div class="flex items-center gap-3">
                   <img :src="m.poster_url" class="w-9 h-12 object-cover rounded shadow border border-gray-800 shrink-0" />
@@ -430,25 +428,20 @@
                 </div>
               </td>
 
-              <!-- Age Rating -->
               <td class="py-3 px-4">
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/30">
                   {{ m.age_rating || 'P' }}
                 </span>
               </td>
 
-              <!-- Duration -->
               <td class="py-3 px-4 text-gray-300 font-mono">{{ m.duration }}'</td>
 
-              <!-- Release Date -->
               <td class="py-3 px-4 text-gray-400">{{ formatDate(m.release_date) }}</td>
 
-              <!-- TMDB Score (X/10) -->
               <td class="py-3 px-4 font-bold text-amber-400">
                 ★ {{ m.vote_average || 0 }}/10
               </td>
 
-              <!-- CINEVIE Review Score (X/5) -->
               <td class="py-3 px-4 text-gray-300">
                 <span v-if="m.review_count > 0" class="text-cinema-crimson font-bold">
                   ★ {{ m.user_rating }}/5 ({{ m.review_count }})
@@ -456,7 +449,6 @@
                 <span v-else class="text-gray-500 text-[11px]">Chưa có</span>
               </td>
 
-              <!-- Status Dropdown -->
               <td class="py-3 px-4">
                 <select 
                   :value="m.status" 
@@ -469,9 +461,7 @@
                 </select>
               </td>
 
-              <!-- Actions: Chi tiết, Sửa (Pen Icon), Xóa -->
               <td class="py-3 px-4 text-right space-x-1.5">
-                <!-- Chi tiết -->
                 <button 
                   @click="openMovieDetail(m.id)"
                   class="px-2.5 py-1.5 rounded-lg bg-cinema-800 text-cinema-gold hover:bg-cinema-700 transition-all font-semibold"
@@ -479,7 +469,6 @@
                   Chi Tiết
                 </button>
 
-                <!-- Nút Sửa trực tiếp ở bảng -->
                 <button 
                   @click="openDirectEdit(m)"
                   class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500 hover:text-cinema-950 transition-all"
@@ -488,7 +477,6 @@
                   <Pencil class="w-3.5 h-3.5" />
                 </button>
 
-                <!-- Nút Xóa (Vô hiệu hóa an toàn nếu đã có suất chiếu) -->
                 <button 
                   v-if="!m.has_showtimes"
                   @click="handleDeleteMovie(m)"
@@ -520,23 +508,30 @@
 
         <div class="flex items-center gap-1.5">
           <button 
-            @click="fetchMovies(pagination.page - 1)"
-            :disabled="pagination.page <= 1"
-            class="px-3 py-1 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-white"
+            @click="fetchMovies(pagination.page - 1, true)"
+            :disabled="pagination.page <= 1 || loadingMovies"
+            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
-            ← Trước
+            Trang trước
           </button>
 
-          <span class="px-3 py-1 font-mono text-cinema-gold font-bold">
-            {{ pagination.page }}
-          </span>
+          <button 
+            v-for="p in visiblePages" 
+            :key="p"
+            @click="fetchMovies(p, true)"
+            :disabled="loadingMovies"
+            class="w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center"
+            :class="p === pagination.page ? 'bg-cinema-crimson text-white shadow-sm' : 'bg-cinema-900 border border-gray-700 text-gray-300 hover:bg-gray-800'"
+          >
+            {{ p }}
+          </button>
 
           <button 
-            @click="fetchMovies(pagination.page + 1)"
-            :disabled="pagination.page >= pagination.totalPages"
-            class="px-3 py-1 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-white"
+            @click="fetchMovies(pagination.page + 1, true)"
+            :disabled="pagination.page >= pagination.totalPages || loadingMovies"
+            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
-            Sau →
+            Trang sau
           </button>
         </div>
       </div>
@@ -545,7 +540,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import api from '../services/api'
 import dayjs from 'dayjs'
 import { 
@@ -559,8 +554,10 @@ import {
 } from 'lucide-vue-next'
 
 const movies = ref([])
+const loadingMovies = ref(false)
 const searchQuery = ref('')
 const statusFilter = ref('')
+const sectionHeaderRef = ref(null)
 let searchTimeout = null
 
 // Pagination State
@@ -569,6 +566,18 @@ const pagination = reactive({
   limit: 8,
   total: 0,
   totalPages: 1
+})
+
+const visiblePages = computed(() => {
+  const pages = []
+  const total = pagination.totalPages || 1
+  const cur = pagination.page
+  const start = Math.max(1, cur - 2)
+  const end = Math.min(total, cur + 2)
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+  return pages
 })
 
 // TMDB Import Modal State
@@ -601,12 +610,13 @@ const editForm = reactive({
 
 const formatDate = (d) => d ? dayjs(d).format('DD/MM/YYYY') : 'Chưa có'
 
-// Fetch Movies with Pagination
-const fetchMovies = async (page = 1) => {
-  pagination.page = page
+// Fetch Movies with Pagination & Smooth Scroll to Parent Header
+const fetchMovies = async (page = 1, shouldScroll = false) => {
+  if (page < 1) return
+  loadingMovies.value = true
   try {
     const params = {
-      page: pagination.page,
+      page,
       limit: pagination.limit
     }
     if (searchQuery.value) params.search = searchQuery.value
@@ -615,20 +625,32 @@ const fetchMovies = async (page = 1) => {
     const res = await api.get('/movies', { params })
     if (res.data?.data) {
       movies.value = res.data.data
+      pagination.page = res.data.pagination.page
+      pagination.limit = res.data.pagination.limit || pagination.limit
       pagination.total = res.data.pagination.total
-      pagination.totalPages = res.data.pagination.totalPages
+      pagination.totalPages = res.data.pagination.totalPages || 1
     } else {
-      movies.value = res.data
+      movies.value = res.data || []
+      pagination.page = 1
+      pagination.total = movies.value.length
+      pagination.totalPages = 1
+    }
+
+    if (shouldScroll) {
+      await nextTick()
+      sectionHeaderRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   } catch (err) {
     console.error('Lỗi lấy danh sách phim:', err)
+  } finally {
+    loadingMovies.value = false
   }
 }
 
 const handleSearchDebounce = () => {
   clearTimeout(searchTimeout)
   searchTimeout = setTimeout(() => {
-    fetchMovies(1)
+    fetchMovies(1, false)
   }, 300)
 }
 
@@ -674,7 +696,7 @@ const handleImportTMDB = async () => {
       showImportModal.value = false
       importMessage.value = ''
     }, 1500)
-    fetchMovies(1)
+    fetchMovies(1, false)
   } catch (err) {
     importMessage.value = err.response?.data?.message || 'Lỗi kéo dữ liệu TMDB'
   } finally {
@@ -760,7 +782,7 @@ const handleSubmitMovieForm = async () => {
     }
 
     showEditOrCreateModal.value = false
-    fetchMovies(pagination.page)
+    fetchMovies(pagination.page, false)
   } catch (err) {
     alert(err.response?.data?.message || 'Có lỗi xảy ra khi lưu phim')
   }
@@ -771,7 +793,7 @@ const handleDeleteMovie = async (movie) => {
   try {
     const res = await api.delete(`/movies/${movie.id}`)
     alert(res.data.message)
-    fetchMovies(pagination.page)
+    fetchMovies(pagination.page, false)
   } catch (err) {
     alert(err.response?.data?.message || 'Không thể xóa phim này!')
   }
@@ -781,13 +803,13 @@ const handleStatusChange = async (id, newStatus) => {
   try {
     await api.patch(`/movies/${id}/status`, { status: newStatus })
     alert(`Đã đổi trạng thái sang: ${newStatus}`)
-    fetchMovies(pagination.page)
+    fetchMovies(pagination.page, false)
   } catch (err) {
     alert('Lỗi cập nhật trạng thái')
   }
 }
 
 onMounted(() => {
-  fetchMovies(1)
+  fetchMovies(1, false)
 })
 </script>

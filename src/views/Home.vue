@@ -56,7 +56,7 @@
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <router-link
-                :to="`/movie/${slideMovie.id}`"
+                :to="`/movie/${slideMovie.id}#showtimes`"
                 class="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-cinema-crimson/25 flex items-center gap-2"
               >
                 <Ticket class="w-4 h-4" />
@@ -124,7 +124,7 @@
     </section>
 
     <!-- 2. Danh Sách Lịch Chiếu Phim Tại Rạp (Kèm Ô Tìm Kiếm & Phân Trang 12 Phim) -->
-    <section class="space-y-6">
+    <section ref="moviesSectionRef" class="space-y-6 scroll-mt-24">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-widest text-cinema-crimson">Khám Phá Rạp CINEVIE</span>
@@ -275,7 +275,7 @@
       <!-- THANH PHÂN TRANG (PAGINATION) TỐI ĐA 12 PHIM/TRANG -->
       <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 pt-4">
         <button
-          @click="currentPage--"
+          @click="changePage(currentPage - 1)"
           :disabled="currentPage <= 1"
           class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-800 text-xs text-gray-400 hover:text-white disabled:opacity-40 transition-all"
         >
@@ -285,7 +285,7 @@
         <button
           v-for="p in totalPages"
           :key="'p-' + p"
-          @click="currentPage = p"
+          @click="changePage(p)"
           class="w-8 h-8 rounded-lg text-xs font-bold transition-all flex items-center justify-center border"
           :class="p === currentPage ? 'bg-cinema-crimson text-white border-cinema-crimson shadow-md' : 'bg-cinema-900 border-gray-800 text-gray-400 hover:text-white'"
         >
@@ -293,7 +293,7 @@
         </button>
 
         <button
-          @click="currentPage++"
+          @click="changePage(currentPage + 1)"
           :disabled="currentPage >= totalPages"
           class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-800 text-xs text-gray-400 hover:text-white disabled:opacity-40 transition-all"
         >
@@ -352,7 +352,7 @@
           Tích Điểm Từng Vé Xem Phim — Đổi Bắp Nước Miễn Phí
         </h2>
         <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
-          Mỗi vé xem phim đặt thành công sẽ tích lũy trực tiếp 1.000 điểm thưởng (tương đương 1.000 VNĐ) vào tài khoản để khấu trừ trực tiếp cho những lần đặt vé tiếp theo.
+          Mỗi 100đ thực trả cho vé xem phim đổi được 1 điểm thưởng, dùng để khấu trừ trực tiếp - tối đa 30% để khấu trừ trực tiếp cho những lần đặt vé tiếp theo.
         </p>
       </div>
 
@@ -409,7 +409,7 @@
             <p class="text-[11px] text-gray-400">
               • Tỷ lệ quy đổi: <b class="text-cinema-gold">1 Điểm = 1 VNĐ</b>.<br />
               • Khi thanh toán các lần đặt vé tiếp theo, bạn có quyền chọn trừ trực tiếp số điểm hiện có vào hóa đơn tiền vé.<br />
-              • Điểm thưởng có thể giúp giảm tối đa 30% giá trị đơn đặt vé.
+              • Điểm thưởng có thể giúp giảm tối đa <b class="text-cinema-gold">30%</b> giá trị đơn đặt vé.
             </p>
           </div>
 
@@ -433,7 +433,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import dayjs from 'dayjs'
@@ -459,6 +459,17 @@ const favoriteMovieIds = ref([])
 const loading = ref(true)
 const activeTab = ref('Đang chiếu')
 const showRewardsModal = ref(false)
+
+// 2. Khai báo ref cho đề mục cha
+const moviesSectionRef = ref(null)
+
+// 3. Hàm chuyển trang và cuộn mượt về đầu mục "Lịch Chiếu Phim Tại Rạp"
+const changePage = async (page) => {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return
+  currentPage.value = page
+  await nextTick()
+  moviesSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 // Hero Banner Slider State
 const currentSlideIndex = ref(0)

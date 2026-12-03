@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
     <!-- Header -->
-    <div class="border-b border-gray-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div ref="sectionHeaderRef" class="border-b border-gray-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 scroll-mt-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-cinema-crimson">Xếp Lịch Chiếu Tự Động</span>
         <h1 class="text-2xl font-black text-white flex items-center gap-2.5 mt-1">
@@ -416,16 +416,9 @@
               <th class="py-3.5 px-4 text-right">Thao Tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-800/60">
-            <tr v-if="loadingShowtimes">
+          <tbody class="divide-y divide-gray-800/60 transition-opacity" :class="{ 'opacity-50 pointer-events-none': loadingShowtimes }">
+            <tr v-if="!loadingShowtimes && showtimes.length === 0">
               <td colspan="8" class="py-12 text-center text-gray-500">
-                <Loader2 class="w-6 h-6 animate-spin mx-auto text-cinema-gold mb-2" />
-                Đang tải danh sách suất chiếu...
-              </td>
-            </tr>
-            <tr v-else-if="showtimes.length === 0">
-              <td colspan="8" class="py-12 text-center text-gray-500">
-                <CalendarX class="w-8 h-8 mx-auto text-gray-600 mb-2" />
                 Không có suất chiếu nào phù hợp với bộ lọc hiện tại.
               </td>
             </tr>
@@ -530,29 +523,13 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button 
-            @click="fetchShowtimes(pagination.page - 1)"
-            :disabled="pagination.page <= 1"
-            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          >
+          <button @click="fetchShowtimes(pagination.page - 1, true)" :disabled="pagination.page <= 1">
             Trang trước
           </button>
-          
-          <button 
-            v-for="p in visiblePages" 
-            :key="p"
-            @click="fetchShowtimes(p)"
-            class="w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center"
-            :class="p === pagination.page ? 'bg-cinema-crimson text-white shadow-sm' : 'bg-cinema-900 border border-gray-700 text-gray-300 hover:bg-gray-800'"
-          >
+          <button v-for="p in visiblePages" :key="p" @click="fetchShowtimes(p, true)">
             {{ p }}
           </button>
-
-          <button 
-            @click="fetchShowtimes(pagination.page + 1)"
-            :disabled="pagination.page >= pagination.totalPages"
-            class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          >
+          <button @click="fetchShowtimes(pagination.page + 1, true)" :disabled="pagination.page >= pagination.totalPages">
             Trang sau
           </button>
         </div>
@@ -562,7 +539,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import api from '../services/api'
 import dayjs from 'dayjs'
 import { 
@@ -622,6 +599,39 @@ const setQuickDate = (mode) => {
     filters.date = ''
   }
   fetchShowtimes(1)
+}
+
+const sectionHeaderRef = ref(null)
+
+const fetchShowtimes = async (page = 1, shouldScroll = false) => {
+  loadingShowtimes.value = true
+  try {
+    const params = { page, limit: pagination.limit }
+    if (filters.date) params.date = filters.date
+    if (filters.room_id) params.room_id = filters.room_id
+    if (filters.status) params.status = filters.status
+    if (filters.search) params.search = filters.search
+
+    const res = await api.get('/showtimes', { params })
+    if (res.data?.data) {
+      showtimes.value = res.data.data
+      pagination.page = res.data.pagination.page
+      pagination.limit = res.data.pagination.limit
+      pagination.total = res.data.pagination.total
+      pagination.totalPages = res.data.pagination.totalPages
+    } else {
+      showtimes.value = res.data
+    }
+
+    if (shouldScroll) {
+      await nextTick()
+      sectionHeaderRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  } catch (err) {
+    console.error('Lỗi tải danh sách suất chiếu:', err)
+  } finally {
+    loadingShowtimes.value = false
+  }
 }
 
 const isQuickDateActive = (mode) => {
@@ -762,36 +772,6 @@ const visiblePages = computed(() => {
   }
   return pages
 })
-
-// Fetch Data Functions
-const fetchShowtimes = async (page = 1) => {
-  loadingShowtimes.value = true
-  try {
-    const params = {
-      page,
-      limit: pagination.limit
-    }
-    if (filters.date) params.date = filters.date
-    if (filters.room_id) params.room_id = filters.room_id
-    if (filters.status) params.status = filters.status
-    if (filters.search) params.search = filters.search
-
-    const res = await api.get('/showtimes', { params })
-    if (res.data?.data) {
-      showtimes.value = res.data.data
-      pagination.page = res.data.pagination.page
-      pagination.limit = res.data.pagination.limit
-      pagination.total = res.data.pagination.total
-      pagination.totalPages = res.data.pagination.totalPages
-    } else {
-      showtimes.value = res.data
-    }
-  } catch (err) {
-    console.error('Lỗi tải danh sách suất chiếu:', err)
-  } finally {
-    loadingShowtimes.value = false
-  }
-}
 
 const fetchAuxData = async () => {
   try {

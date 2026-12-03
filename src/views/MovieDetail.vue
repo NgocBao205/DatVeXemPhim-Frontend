@@ -71,13 +71,10 @@
       </section>
 
       <!-- Showtime Selection Section -->
-      <section id="showtimes" class="space-y-6 scroll-mt-24">
-        <div class="border-b border-gray-800 pb-3 flex items-center justify-between">
-          <h2 class="text-2xl font-black text-white flex items-center gap-2.5">
-            <Calendar class="w-6 h-6 text-cinema-gold" />
-            Lịch Chiếu & Suất Chiếu
-          </h2>
-          <span class="text-xs text-gray-400">Chọn suất chiếu để đặt vé</span>
+      <section id="showtimes" ref="showtimesSectionRef" class="space-y-6 scroll-mt-24">
+        <div class="border-b border-gray-800 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-cinema-gold">Chọn Rạp & Khung Giờ</span>
+          <h2 class="text-2xl font-black text-white mt-1">Lịch Chiếu & Suất Chiếu</h2>
         </div>
 
         <div v-if="showtimes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -210,7 +207,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import dayjs from 'dayjs'
@@ -223,12 +220,12 @@ import {
 } from 'lucide-vue-next'
 
 const route = useRoute()
-const movieId = route.params.id
 
 const movie = ref(null)
 const showtimes = ref([])
 const reviews = ref([])
 const loading = ref(true)
+const showtimesSectionRef = ref(null)
 
 const newRating = ref(5)
 const newContent = ref('')
@@ -238,12 +235,14 @@ const formatPrice = (val) => Number(val).toLocaleString('vi-VN') + ' đ'
 const formatTime = (date) => dayjs(date).format('HH:mm')
 const formatDate = (date) => dayjs(date).format('DD/MM/YYYY')
 
-const fetchData = async () => {
+const fetchData = async (id = route.params.id) => {
+  if (!id) return
+  loading.value = true
   try {
     const [movieRes, stRes, revRes] = await Promise.all([
-      api.get(`/movies/${movieId}`),
-      api.get(`/showtimes/movie/${movieId}`),
-      api.get(`/reviews/movie/${movieId}`)
+      api.get(`/movies/${id}`),
+      api.get(`/showtimes/movie/${id}`),
+      api.get(`/reviews/movie/${id}`)
     ])
     movie.value = movieRes.data
     showtimes.value = stRes.data
@@ -255,11 +254,39 @@ const fetchData = async () => {
   }
 }
 
+const scrollToShowtimesIfNeeded = async () => {
+  if (route.hash === '#showtimes') {
+    await nextTick()
+    // Đợi thêm 1 nhịp ngắn để ảnh poster/backdrop ổn định chiều cao
+    setTimeout(() => {
+      const target = showtimesSectionRef.value || document.getElementById('showtimes')
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 120)
+  }
+}
+
+onMounted(async () => {
+  await fetchData()
+  // Chỉ cuộn sau khi cả thông tin phim và lịch chiếu đã có dữ liệu
+  await scrollToShowtimesIfNeeded()
+})
+
+// Hỗ trợ trường hợp đang ở sẵn trang MovieDetail nhưng bấm đổi phim khác có #showtimes
+watch(() => route.params.id, async (newId) => {
+  if (newId) {
+    await fetchData(newId)
+    await scrollToShowtimesIfNeeded()
+  }
+})
+
 const handleSubmitReview = async () => {
+  const currentMovieId = route.params.id
   submittingReview.value = true
   try {
     const res = await api.post('/reviews', {
-      movie_id: movieId,
+      movie_id: currentMovieId,
       content: newContent.value,
       rating: newRating.value
     })
@@ -267,7 +294,7 @@ const handleSubmitReview = async () => {
     newContent.value = ''
     newRating.value = 5
     // Reload reviews
-    const revRes = await api.get(`/reviews/movie/${movieId}`)
+    const revRes = await api.get(`/reviews/movie/${currentMovieId}`)
     reviews.value = revRes.data.map(r => ({ ...r, revealed: false }))
   } catch (err) {
     alert(err.response?.data?.message || 'Vui lòng đăng nhập để bình luận!')
@@ -275,8 +302,4 @@ const handleSubmitReview = async () => {
     submittingReview.value = false
   }
 }
-
-onMounted(() => {
-  fetchData()
-})
 </script>

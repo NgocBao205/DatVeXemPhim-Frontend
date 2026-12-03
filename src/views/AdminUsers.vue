@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
-    <!-- Header -->
-    <div class="border-b border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- Header (Đề mục cha để cuộn mượt về khi chuyển trang) -->
+    <div ref="sectionHeaderRef" class="border-b border-gray-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 scroll-mt-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Phân Quyền & Tài Khoản</span>
         <h1 class="text-2xl font-black text-white flex items-center gap-2.5 mt-1">
@@ -33,7 +33,7 @@
           <!-- Role Filter -->
           <select 
             v-model="filters.role"
-            @change="fetchUsers(1)"
+            @change="fetchUsers(1, false)"
             class="px-3 py-2 rounded-xl bg-cinema-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-cinema-gold"
           >
             <option value="">Tất cả vai trò</option>
@@ -45,7 +45,7 @@
           <!-- Status Filter -->
           <select 
             v-model="filters.status"
-            @change="fetchUsers(1)"
+            @change="fetchUsers(1, false)"
             class="px-3 py-2 rounded-xl bg-cinema-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-cinema-gold"
           >
             <option value="">Tất cả trạng thái</option>
@@ -79,14 +79,12 @@
               <th class="py-3.5 px-4 text-right">Thao Tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-800/60">
-            <tr v-if="loadingUsers">
-              <td colspan="7" class="py-12 text-center text-gray-500">
-                <Loader2 class="w-6 h-6 animate-spin mx-auto text-cinema-gold mb-2" />
-                Đang tải danh sách người dùng...
-              </td>
-            </tr>
-            <tr v-else-if="users.length === 0">
+          <!-- Giữ nguyên các dòng hiện tại khi đang tải (opacity-50) để không làm co chiều cao bảng gây nhảy trang -->
+          <tbody 
+            class="divide-y divide-gray-800/60 transition-opacity" 
+            :class="{ 'opacity-50 pointer-events-none': loadingUsers }"
+          >
+            <tr v-if="!loadingUsers && users.length === 0">
               <td colspan="7" class="py-12 text-center text-gray-500">
                 Không tìm thấy người dùng nào phù hợp.
               </td>
@@ -97,7 +95,6 @@
               class="hover:bg-gray-800/30 transition-colors"
               :class="{'opacity-60 bg-red-950/10': u.status === 'Banned'}"
             >
-              <!-- User Info + Avatar / Initials -->
               <td class="py-3 px-4">
                 <div class="flex items-center gap-3">
                   <div class="w-8 h-8 rounded-full bg-cinema-800 border border-gray-700 flex items-center justify-center font-bold text-cinema-gold shrink-0">
@@ -116,12 +113,10 @@
                 </div>
               </td>
 
-              <!-- Phone -->
               <td class="py-3 px-4 font-mono text-gray-300">
                 {{ u.phone || 'Chưa cập nhật' }}
               </td>
 
-              <!-- Loyalty Points (Points badge) -->
               <td class="py-3 px-4">
                 <div class="flex items-center gap-1 font-mono font-bold text-cinema-gold">
                   <Award class="w-3.5 h-3.5 text-cinema-gold" />
@@ -130,7 +125,6 @@
                 </div>
               </td>
 
-              <!-- Role Selector (Dropdown phân quyền) -->
               <td class="py-3 px-4">
                 <select 
                   :value="u.role" 
@@ -150,7 +144,6 @@
                 </select>
               </td>
 
-              <!-- Status badge -->
               <td class="py-3 px-4">
                 <span 
                   :class="u.status === 'Active' ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : 'text-red-400 bg-red-500/10 border-red-500/30'"
@@ -160,14 +153,11 @@
                 </span>
               </td>
 
-              <!-- Created date -->
               <td class="py-3 px-4 text-gray-400 font-mono">
                 {{ formatDate(u.created_at) }}
               </td>
 
-              <!-- Actions: View Detail Modal + Ban/Unban -->
               <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-                <!-- Chi tiết (Xem hồ sơ & Lịch sử đặt vé) -->
                 <button 
                   @click="openUserDetail(u)"
                   class="p-1.5 rounded-lg bg-cinema-800 text-cinema-gold hover:bg-gray-700 transition-colors"
@@ -176,7 +166,6 @@
                   <Eye class="w-3.5 h-3.5" />
                 </button>
 
-                <!-- Current User Badge (Protected) -->
                 <span 
                   v-if="isCurrentUser(u)"
                   class="text-[10px] text-gray-500 italic px-2 py-1"
@@ -185,7 +174,6 @@
                   Tài khoản hiện tại
                 </span>
 
-                <!-- Ban / Unban Toggle Button -->
                 <button 
                   v-else
                   @click="toggleUserStatus(u)"
@@ -211,8 +199,8 @@
 
         <div class="flex items-center gap-1.5">
           <button 
-            @click="fetchUsers(pagination.page - 1)"
-            :disabled="pagination.page <= 1"
+            @click="fetchUsers(pagination.page - 1, true)"
+            :disabled="pagination.page <= 1 || loadingUsers"
             class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             Trang trước
@@ -221,7 +209,8 @@
           <button 
             v-for="p in visiblePages" 
             :key="p"
-            @click="fetchUsers(p)"
+            @click="fetchUsers(p, true)"
+            :disabled="loadingUsers"
             class="w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center"
             :class="p === pagination.page ? 'bg-cinema-crimson text-white shadow-sm' : 'bg-cinema-900 border border-gray-700 text-gray-300 hover:bg-gray-800'"
           >
@@ -229,8 +218,8 @@
           </button>
 
           <button 
-            @click="fetchUsers(pagination.page + 1)"
-            :disabled="pagination.page >= pagination.totalPages"
+            @click="fetchUsers(pagination.page + 1, true)"
+            :disabled="pagination.page >= pagination.totalPages || loadingUsers"
             class="px-3 py-1.5 rounded-lg bg-cinema-900 border border-gray-700 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             Trang sau
@@ -253,7 +242,6 @@
           <button @click="selectedUser = null" class="text-gray-400 hover:text-white p-1 rounded-lg">✕</button>
         </div>
 
-        <!-- Profile Overview Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-cinema-950 border border-gray-800 space-y-1.5">
             <div class="text-gray-500 font-bold uppercase text-[10px]">Họ và Tên</div>
@@ -277,7 +265,6 @@
           </div>
         </div>
 
-        <!-- Order / Ticket History -->
         <div class="space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center justify-between">
             <span>Lịch Sử Đặt Vé ({{ (selectedUser.tickets || []).length }} giao dịch)</span>
@@ -318,7 +305,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
 import dayjs from 'dayjs'
@@ -330,8 +317,7 @@ import {
   Ban, 
   Check, 
   Award, 
-  UserCircle, 
-  Loader2 
+  UserCircle 
 } from 'lucide-vue-next'
 
 const authStore = useAuthStore()
@@ -339,6 +325,7 @@ const authStore = useAuthStore()
 const users = ref([])
 const loadingUsers = ref(false)
 const selectedUser = ref(null)
+const sectionHeaderRef = ref(null)
 
 // Current logged in admin ID
 const currentUserId = computed(() => authStore.user?.id)
@@ -366,7 +353,7 @@ let debounceTimer = null
 const handleSearchDebounce = () => {
   clearTimeout(debounceTimer)
   debounceTimer = setTimeout(() => {
-    fetchUsers(1)
+    fetchUsers(1, false)
   }, 350)
 }
 
@@ -374,7 +361,7 @@ const resetFilters = () => {
   filters.search = ''
   filters.role = ''
   filters.status = ''
-  fetchUsers(1)
+  fetchUsers(1, false)
 }
 
 // Formatters
@@ -395,8 +382,9 @@ const visiblePages = computed(() => {
   return pages
 })
 
-// Fetch Users with Search, Filters & Pagination
-const fetchUsers = async (page = 1) => {
+// Fetch Users with Search, Filters, Pagination & Smooth Scroll to Parent Header
+const fetchUsers = async (page = 1, shouldScroll = false) => {
+  if (page < 1) return
   loadingUsers.value = true
   try {
     const params = {
@@ -411,11 +399,19 @@ const fetchUsers = async (page = 1) => {
     if (res.data?.data) {
       users.value = res.data.data
       pagination.page = res.data.pagination.page
-      pagination.limit = res.data.pagination.limit
+      pagination.limit = res.data.pagination.limit || pagination.limit
       pagination.total = res.data.pagination.total
-      pagination.totalPages = res.data.pagination.totalPages
+      pagination.totalPages = res.data.pagination.totalPages || 1
     } else {
-      users.value = res.data
+      users.value = res.data || []
+      pagination.page = 1
+      pagination.total = users.value.length
+      pagination.totalPages = 1
+    }
+
+    if (shouldScroll) {
+      await nextTick()
+      sectionHeaderRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   } catch (err) {
     console.error('Lỗi lấy danh sách user:', err)
@@ -459,8 +455,7 @@ const handleRoleChange = async (user, newRole) => {
     `Bạn có chắc chắn muốn thực hiện thao tác này?`
   )
   if (!confirmChange) {
-    // Revert visual dropdown
-    fetchUsers(pagination.page)
+    fetchUsers(pagination.page, false)
     return
   }
 
@@ -470,7 +465,7 @@ const handleRoleChange = async (user, newRole) => {
     alert(res.data?.message || 'Phân quyền người dùng thành công!')
   } catch (err) {
     alert(err.response?.data?.message || 'Lỗi cập nhật vai trò')
-    fetchUsers(pagination.page)
+    fetchUsers(pagination.page, false)
   }
 }
 
@@ -485,6 +480,6 @@ const openUserDetail = async (user) => {
 }
 
 onMounted(() => {
-  fetchUsers(1)
+  fetchUsers(1, false)
 })
 </script>

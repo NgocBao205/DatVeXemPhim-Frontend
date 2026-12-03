@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8 pb-12">
     <!-- Header -->
-    <div class="border-b border-gray-800 pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div ref="moviesHeaderRef" class="border-b border-gray-800 pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4 scroll-mt-24">
       <div>
         <span class="text-xs font-bold uppercase tracking-widest text-cinema-crimson">Kho Phim Điện Ảnh CINEVIE</span>
         <h1 class="text-3xl font-black text-white flex items-center gap-2.5 mt-1">
@@ -184,7 +184,7 @@
     <!-- Pagination -->
     <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 pt-4">
       <button
-        @click="currentPage--"
+        @click="changePage(currentPage - 1)"
         :disabled="currentPage <= 1"
         class="px-3.5 py-2 rounded-xl bg-cinema-900 border border-gray-800 text-xs font-bold text-gray-300 hover:border-cinema-gold disabled:opacity-40"
       >
@@ -192,7 +192,7 @@
       </button>
       <span class="text-xs font-mono text-gray-400 px-3">Trang {{ currentPage }} / {{ totalPages }}</span>
       <button
-        @click="currentPage++"
+        @click="changePage(currentPage + 1)"
         :disabled="currentPage >= totalPages"
         class="px-3.5 py-2 rounded-xl bg-cinema-900 border border-gray-800 text-xs font-bold text-gray-300 hover:border-cinema-gold disabled:opacity-40"
       >
@@ -203,7 +203,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import { Film, Search, Heart, Ticket } from 'lucide-vue-next'
@@ -220,6 +220,15 @@ const selectedAge = ref('')
 const sortBy = ref('newest')
 const currentPage = ref(1)
 const itemsPerPage = 12
+
+const moviesHeaderRef = ref(null)
+
+const changePage = async (page) => {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return
+  currentPage.value = page
+  await nextTick()
+  moviesHeaderRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 const nowShowingCount = computed(() => movies.value.filter(m => m.status === 'Đang chiếu').length)
 const comingSoonCount = computed(() => movies.value.filter(m => m.status === 'Sắp chiếu').length)
