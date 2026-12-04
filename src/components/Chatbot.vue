@@ -185,7 +185,7 @@ const handleMessageClick = (event) => {
   if (!anchor) return
 
   const href = anchor.getAttribute('href')
-  if (href && (href.startsWith('/movie/') || href.startsWith('/booking/'))) {
+  if (href && href.startsWith('/') && !href.startsWith('//')) {
     event.preventDefault()
     isOpen.value = false
     router.push(href)
@@ -322,5 +322,44 @@ const sendMessage = async () => {
     transform: translateY(-3px) scale(1);
     opacity: 1;
   }
+}
+
+.ai-message-content :deep(a.ai-view-more) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: normal;
+  transition: all 0.2s ease;
+}
+
+.ai-message-content :deep(a.ai-view-more:hover) {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #f59e0b;
+  color: #fde68a;
+  transform: translateY(-1px);
+}
+
+.ai-message-content :deep(a:not(.ai-media-card)) {
+  color: #fbbf24;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.ai-message-content :deep(a.ai-view-more:hover),
+.ai-message-content :deep(a:not(.ai-media-card):hover) {
+  color: #fde68a;
 }
 </style>
