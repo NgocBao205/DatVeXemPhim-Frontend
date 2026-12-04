@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed bottom-6 right-6 z-50">
+  <div v-if="authStore.isAuthenticated" class="fixed bottom-6 right-6 z-50">
     <!-- Chat Toggle Button -->
     <button 
       @click="isOpen = !isOpen" 
@@ -30,7 +30,6 @@
           </div>
         </div>
 
-        <!-- Nút xóa lịch sử & đóng hộp thoại -->
         <div class="flex items-center gap-1">
           <button
             @click="clearChat"
@@ -51,7 +50,6 @@
 
       <!-- Messages Stream / Empty Waiting Screen -->
       <div class="flex-grow p-4 overflow-y-auto flex flex-col text-xs" ref="chatContainer">
-        <!-- Màn hình chờ khi chưa có câu hỏi nào -->
         <div 
           v-if="messages.length === 0 && !loading" 
           class="my-auto flex flex-col items-center text-center px-3 py-4 space-y-4"
@@ -61,13 +59,12 @@
           </div>
 
           <div class="space-y-1.5">
-            <h5 class="text-sm font-bold text-white">Xin chào! Tôi có thể giúp gì cho bạn?</h5>
+            <h5 class="text-sm font-bold text-white">Xin chào {{ authStore.userName }}! Tôi có thể giúp gì cho bạn?</h5>
             <p class="text-xs text-gray-400 leading-relaxed max-w-[270px] mx-auto">
               Hỏi tôi về lịch chiếu phim hôm nay, giá vé, hoặc gợi ý phim hay đang chiếu tại rạp CINEVIE.
             </p>
           </div>
 
-          <!-- Các nút gợi ý câu hỏi nhanh -->
           <div class="flex flex-col items-center gap-2 w-full pt-1">
             <button
               v-for="(item, idx) in quickSuggestions"
@@ -82,7 +79,6 @@
           </div>
         </div>
 
-        <!-- Luồng tin nhắn khi đã bắt đầu trò chuyện -->
         <div v-else class="space-y-3">
           <div 
             v-for="(msg, index) in messages" 
@@ -138,12 +134,14 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import { Bot, X, Trash2, Send } from 'lucide-vue-next'
 
 const router = useRouter()
+const authStore = useAuthStore()
 
 const quickSuggestions = [
   { icon: '🎬', label: 'Phim đang chiếu hôm nay?', query: 'Phim đang chiếu hôm nay?' },
@@ -156,6 +154,15 @@ const loading = ref(false)
 const inputMessage = ref('')
 const chatContainer = ref(null)
 const messages = ref([])
+
+// Tự động đóng và xóa lịch sử chat khi người dùng đăng xuất
+watch(() => authStore.isAuthenticated, (loggedIn) => {
+  if (!loggedIn) {
+    isOpen.value = false
+    messages.value = []
+    inputMessage.value = ''
+  }
+})
 
 const formatAiMessage = (text) => {
   if (!text) return ''
@@ -199,12 +206,14 @@ const scrollToBottom = () => {
 }
 
 const sendQuickQuestion = (questionText) => {
-  if (loading.value) return
+  if (!authStore.isAuthenticated || loading.value) return
   inputMessage.value = questionText
   sendMessage()
 }
 
 const sendMessage = async () => {
+  if (!authStore.isAuthenticated) return
+
   const query = inputMessage.value.trim()
   if (!query || loading.value) return
 

@@ -51,6 +51,12 @@ const routes = [
         meta: { guestOnly: true }
       },
       {
+        path: 'register',
+        name: 'Register',
+        component: () => import('../views/Register.vue'),
+        meta: { guestOnly: true }
+      },
+      {
         path: 'booking/:id',
         name: 'Booking',
         component: () => import('../views/Booking.vue')

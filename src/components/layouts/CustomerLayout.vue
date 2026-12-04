@@ -112,8 +112,14 @@
         </nav>
 
         <!-- Right Side: Auth / User Profile -->
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3">
           <template v-if="!authStore.isAuthenticated">
+            <router-link 
+              to="/register"
+              class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg bg-cinema-800/80 border border-gray-700 text-gray-200 hover:border-cinema-gold/50 hover:text-cinema-gold transition-all duration-150"
+            >
+              Đăng Ký
+            </router-link>
             <router-link 
               to="/login"
               class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-cinema-crimson to-cinema-crimsonHover text-white shadow-md shadow-cinema-crimson/20 hover:brightness-110 active:scale-95 transition-all duration-150"
@@ -224,8 +230,8 @@
       <router-view />
     </main>
 
-    <!-- Floating Chatbot Component -->
-    <Chatbot />
+    <!-- Floating Chatbot Component (Chỉ hiển thị khi đã đăng nhập) -->
+    <Chatbot v-if="authStore.isAuthenticated" />
 
     <!-- Modern Dark Footer -->
     <footer class="bg-cinema-900 border-t border-gray-800/80 mt-20">

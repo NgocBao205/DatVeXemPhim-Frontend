@@ -47,7 +47,7 @@ api.interceptors.response.use(
 
         // 1. Lỗi 401: Hết hạn phiên đăng nhập
         if (status === 401) {
-            const isPublicOrLogin = currentPath === '/login' || reqUrl.includes('/auth/login') || reqUrl.includes('/favorites');
+            const isPublicOrLogin = currentPath === '/login' || currentPath === '/register' || reqUrl.includes('/auth/login') || reqUrl.includes('/favorites');
             if (!isPublicOrLogin) {
                 clearAuthSession();
                 router.push({ path: '/login', query: { redirect: currentPath } });

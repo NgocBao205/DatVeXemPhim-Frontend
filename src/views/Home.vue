@@ -366,7 +366,7 @@
       <div class="shrink-0 flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
         <router-link
           v-if="!authStore.isAuthenticated"
-          to="/login"
+          to="/register"
           class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-center text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-cinema-crimson/25"
         >
           Đăng Ký Thành Viên Ngay
