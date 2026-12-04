@@ -16,26 +16,26 @@
       class="absolute bottom-16 right-0 w-[360px] sm:w-[400px] h-[520px] bg-cinema-900/95 backdrop-blur-2xl border border-gray-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200"
     >
       <!-- Chat Header -->
-      <div class="p-4 bg-cinema-950/80 border-b border-gray-800 flex items-center justify-between">
+      <div class="p-4 bg-cinema-950/90 border-b border-gray-800 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center text-white shadow-md">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center text-white shadow-md">
             <Bot class="w-5 h-5" />
           </div>
           <div>
-            <h4 class="text-sm font-black text-white">AI Assistant CINEVIE</h4>
-            <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-semibold">
+            <h4 class="text-sm font-black text-white">Trợ lý AI CINEVIE</h4>
+            <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Groq LLM Active
+              Sẵn sàng hỗ trợ 24/7
             </div>
           </div>
         </div>
 
-        <!-- Nút thùng rác xóa đoạn chat kế nút X -->
+        <!-- Nút xóa lịch sử & đóng hộp thoại -->
         <div class="flex items-center gap-1">
           <button
             @click="clearChat"
             class="text-gray-400 hover:text-red-400 hover:bg-gray-800/80 p-1.5 rounded-lg transition-colors"
-            title="Xóa đoạn chat hiện tại"
+            title="Làm mới cuộc trò chuyện"
           >
             <Trash2 class="w-4 h-4" />
           </button>
@@ -49,50 +49,86 @@
         </div>
       </div>
 
-      <!-- Messages Stream -->
-      <div class="flex-grow p-4 overflow-y-auto space-y-3 text-xs" ref="chatContainer">
+      <!-- Messages Stream / Empty Waiting Screen -->
+      <div class="flex-grow p-4 overflow-y-auto flex flex-col text-xs" ref="chatContainer">
+        <!-- Màn hình chờ khi chưa có câu hỏi nào -->
         <div 
-          v-for="(msg, index) in messages" 
-          :key="index"
-          class="flex"
-          :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'"
+          v-if="messages.length === 0 && !loading" 
+          class="my-auto flex flex-col items-center text-center px-3 py-4 space-y-4"
         >
-          <div 
-            v-if="msg.sender === 'user'"
-            class="max-w-[85%] rounded-2xl p-3 leading-relaxed bg-cinema-crimson text-white rounded-br-none shadow-md whitespace-pre-line"
-          >
-            {{ msg.text }}
+          <div class="w-14 h-14 rounded-2xl bg-cinema-950/90 border border-gray-800 shadow-lg flex items-center justify-center text-cinema-crimson">
+            <Bot class="w-7 h-7" />
           </div>
 
-          <div 
-            v-else
-            @click="handleMessageClick"
-            class="ai-message-content max-w-[88%] rounded-2xl p-3 leading-relaxed bg-gray-800/90 text-gray-200 rounded-bl-none border border-gray-700/60 whitespace-pre-line"
-            v-html="formatAiMessage(msg.text)"
-          ></div>
+          <div class="space-y-1.5">
+            <h5 class="text-sm font-bold text-white">Xin chào! Tôi có thể giúp gì cho bạn?</h5>
+            <p class="text-xs text-gray-400 leading-relaxed max-w-[270px] mx-auto">
+              Hỏi tôi về lịch chiếu phim hôm nay, giá vé, hoặc gợi ý phim hay đang chiếu tại rạp CINEVIE.
+            </p>
+          </div>
+
+          <!-- Các nút gợi ý câu hỏi nhanh -->
+          <div class="flex flex-col items-center gap-2 w-full pt-1">
+            <button
+              v-for="(item, idx) in quickSuggestions"
+              :key="idx"
+              type="button"
+              @click="sendQuickQuestion(item.query)"
+              class="px-4 py-2 rounded-full bg-cinema-950/90 hover:bg-gray-800 border border-gray-700/80 hover:border-cinema-gold/50 text-gray-200 hover:text-white text-xs font-medium transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+            >
+              <span>{{ item.icon }}</span>
+              <span>{{ item.label }}</span>
+            </button>
+          </div>
         </div>
 
-        <div v-if="loading" class="flex justify-start">
-          <div class="bg-gray-800/90 text-gray-400 rounded-2xl rounded-bl-none p-3 border border-gray-700/60 flex items-center gap-2">
-            <Loader2 class="w-3.5 h-3.5 animate-spin" />
-            <span>AI đang tìm dữ liệu...</span>
+        <!-- Luồng tin nhắn khi đã bắt đầu trò chuyện -->
+        <div v-else class="space-y-3">
+          <div 
+            v-for="(msg, index) in messages" 
+            :key="index"
+            class="flex"
+            :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'"
+          >
+            <div 
+              v-if="msg.sender === 'user'"
+              class="max-w-[85%] rounded-2xl p-3 leading-relaxed bg-cinema-crimson text-white rounded-br-none shadow-md whitespace-pre-line"
+            >
+              {{ msg.text }}
+            </div>
+
+            <div 
+              v-else
+              @click="handleMessageClick"
+              class="ai-message-content max-w-[88%] rounded-2xl p-3 leading-relaxed bg-gray-800/90 text-gray-200 rounded-bl-none border border-gray-700/60 whitespace-pre-line"
+              v-html="formatAiMessage(msg.text)"
+            ></div>
+          </div>
+
+          <div v-if="loading" class="flex items-center gap-2.5 px-1 py-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+            </div>
+            <span class="text-sm text-slate-400">Đang suy nghĩ...</span>
           </div>
         </div>
       </div>
 
       <!-- Input Form -->
-      <form @submit.prevent="sendMessage" class="p-3 bg-cinema-950 border-t border-gray-800 flex gap-2">
+      <form @submit.prevent="sendMessage" class="p-3 bg-cinema-950 border-t border-gray-800 flex items-center gap-2">
         <input 
           v-model="inputMessage" 
           type="text" 
           placeholder="Hỏi về phim, giá vé, suất chiếu..." 
-          class="flex-grow px-4 py-2.5 rounded-xl bg-cinema-900 border border-gray-700 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-cinema-gold"
+          class="flex-grow px-4 py-2.5 rounded-full bg-cinema-900 border border-gray-700 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-cinema-gold"
           :disabled="loading"
         />
         <button 
           type="submit" 
           :disabled="!inputMessage.trim() || loading"
-          class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold text-white flex items-center justify-center shrink-0 hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:scale-100 transition-all shadow-md"
+          class="w-10 h-10 rounded-full bg-gradient-to-tr from-cinema-crimson to-cinema-gold text-white flex items-center justify-center shrink-0 hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:scale-100 transition-all shadow-md"
         >
           <Send class="w-4 h-4" />
         </button>
@@ -105,20 +141,21 @@
 import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
-import { Bot, X, Trash2, Send, Loader2 } from 'lucide-vue-next'
+import { Bot, X, Trash2, Send } from 'lucide-vue-next'
 
 const router = useRouter()
 
-const DEFAULT_GREETING = {
-  sender: 'ai',
-  text: 'Xin chào! Tôi là Trợ lý AI của rạp CINEVIE. Bạn có câu hỏi nào về lịch chiếu, thời lượng hay giá vé không?'
-}
+const quickSuggestions = [
+  { icon: '🎬', label: 'Phim đang chiếu hôm nay?', query: 'Phim đang chiếu hôm nay?' },
+  { icon: '🎟️', label: 'Bảng giá vé & ghế VIP?', query: 'Bảng giá vé và ghế VIP hiện tại như thế nào?' },
+  { icon: '🍿', label: 'Gợi ý phim hay cuối tuần', query: 'Gợi ý cho tôi vài phim hay đáng xem cuối tuần này' }
+]
 
 const isOpen = ref(false)
 const loading = ref(false)
 const inputMessage = ref('')
 const chatContainer = ref(null)
-const messages = ref([{ ...DEFAULT_GREETING }])
+const messages = ref([])
 
 const formatAiMessage = (text) => {
   if (!text) return ''
@@ -126,7 +163,6 @@ const formatAiMessage = (text) => {
     .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/^\s*\*\s+/gm, '- ')
     .replace(/<a\s+(?![^>]*class=)([^>]*href=["']\/(?:movie|booking)\/[^"']+["'][^>]*)>/gi, '<a class="ai-media-card" $1>')
-    // Xóa khoảng trắng / xuống dòng thừa ngay trước và sau thẻ <a> để tránh khoảng trống lớn
     .replace(/\s*\n+\s*(<a\b[^>]*>)/gi, '$1')
     .replace(/(<\/a>)\s*\n+\s*/gi, '$1')
     .trim()
@@ -150,7 +186,7 @@ const handleMessageClick = (event) => {
 }
 
 const clearChat = () => {
-  messages.value = [{ ...DEFAULT_GREETING }]
+  messages.value = []
   inputMessage.value = ''
 }
 
@@ -162,12 +198,17 @@ const scrollToBottom = () => {
   })
 }
 
+const sendQuickQuestion = (questionText) => {
+  if (loading.value) return
+  inputMessage.value = questionText
+  sendMessage()
+}
+
 const sendMessage = async () => {
   const query = inputMessage.value.trim()
-  if (!query) return
+  if (!query || loading.value) return
 
   const history = messages.value
-    .slice(1)
     .slice(-6)
     .map((m) => ({
       role: m.sender === 'user' ? 'user' : 'assistant',
@@ -244,5 +285,33 @@ const sendMessage = async () => {
   font-weight: 600;
   color: #fbbf24;
   line-height: 1.3;
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: #7380ff;
+  display: inline-block;
+  animation: typingPulse 1.3s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes typingPulse {
+  0%, 60%, 100% {
+    transform: translateY(0) scale(0.92);
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-3px) scale(1);
+    opacity: 1;
+  }
 }
 </style>

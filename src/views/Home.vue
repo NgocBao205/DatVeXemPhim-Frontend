@@ -573,13 +573,14 @@ const switchTab = (tab) => {
 
 // Favorites Functions
 const fetchFavorites = async () => {
-  if (!authStore.isAuthenticated) return
-  try {
-    const res = await api.get('/favorites')
-    const list = res.data?.data || res.data || []
-    favoriteMovieIds.value = list.map(f => f.movie_id)
-  } catch (err) {
-    console.error('Lỗi lấy danh sách yêu thích:', err)
+  if (authStore.isAuthenticated) {
+    try {
+      const res = await api.get('/favorites')
+      const list = res.data?.data || res.data || []
+      favoriteMovieIds.value = list.map(f => f.movie_id)
+    } catch (err) {
+      console.error('Lỗi lấy danh sách yêu thích:', err)
+    }
   }
 }
 

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import router from '../router';
+import { useAuthStore } from '../stores/auth';
 
 // Khởi tạo một bản sao của Axios với cấu hình mặc định
 const api = axios.create({
@@ -8,6 +9,22 @@ const api = axios.create({
         'Content-Type': 'application/json',
     }
 });
+
+// Dọn dẹp đồng bộ cả localStorage lẫn trạng thái Pinia trên RAM (tránh kẹt tài khoản "Người dùng")
+const clearAuthSession = () => {
+    try {
+        const authStore = useAuthStore();
+        if (typeof authStore.logout === 'function') {
+            authStore.logout();
+            return;
+        }
+    } catch (e) {
+        // Dự phòng nếu Pinia chưa khởi tạo
+    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('userRole');
+};
 
 // Request Interceptor: Tự động kẹp Token vào mỗi request nếu user đã đăng nhập
 api.interceptors.request.use((config) => {
@@ -32,15 +49,26 @@ api.interceptors.response.use(
         if (status === 401) {
             const isPublicOrLogin = currentPath === '/login' || reqUrl.includes('/auth/login') || reqUrl.includes('/favorites');
             if (!isPublicOrLogin) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-                localStorage.removeItem('userRole');
+                clearAuthSession();
                 router.push({ path: '/login', query: { redirect: currentPath } });
             }
         }
         // 2. Lỗi 403: Không có quyền truy cập
-        else if (status === 403 && currentPath !== '/403') {
-            router.push({ name: 'Forbidden' });
+        else if (status === 403) {
+            const isAdminContext = currentPath.startsWith('/admin') || reqUrl.includes('/admin');
+
+            if (isAdminContext) {
+                // Chỉ đẩy sang trang 403 khi truy cập khu vực hoặc API quản trị
+                if (currentPath !== '/403') {
+                    router.push({ name: 'Forbidden' });
+                }
+            } else if (reqUrl.includes('/favorites')) {
+                // Gỡ phiên cũ nếu token bị từ chối sau khi reset DB, tránh kẹt vòng lặp 403 ở Trang chủ
+                const role = (localStorage.getItem('userRole') || '').toUpperCase();
+                if (!role.includes('ADMIN')) {
+                    clearAuthSession();
+                }
+            }
         }
         // 3. Lỗi 404: Không tìm thấy tài nguyên trên trang chi tiết
         else if (status === 404 && (currentPath.startsWith('/movie/') || currentPath.startsWith('/booking/'))) {
