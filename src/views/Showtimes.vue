@@ -9,7 +9,7 @@
       </h1>
     </div>
 
-    <!-- Thanh chọn ngày ngang (7 ngày liên tiếp) -->
+    <!-- Thanh chọn ngày ngang -->
     <div class="flex items-center gap-2.5 overflow-x-auto pb-2 w-fit max-w-full mx-auto">
       <button
         v-for="day in next7Days"

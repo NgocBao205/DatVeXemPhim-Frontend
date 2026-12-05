@@ -1,13 +1,12 @@
 <template>
   <div class="max-w-5xl mx-auto space-y-12 py-4">
-    <!-- Header -->
     <div class="text-center space-y-3">
       <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-cinema-crimson/15 text-cinema-crimson border border-cinema-crimson/30">
         Trung Tâm Hỗ Trợ Khách Hàng
       </span>
-      <h1 class="text-3xl sm:text-4xl font-black text-white">Liên Hệ Với CINEVIE</h1>
+      <h1 class="text-3xl sm:text-4xl font-black text-white">Liên Hệ Với Cinevie</h1>
       <p class="text-xs sm:text-sm text-gray-400 max-w-xl mx-auto">
-        Đội ngũ chăm sóc khách hàng và Trợ lý AI CINEVIE luôn sẵn sàng lắng nghe và giải đáp mọi thắc mắc của bạn 24/7.
+        Đội ngũ chăm sóc khách hàng và Trợ lý AI Cinevie luôn sẵn sàng lắng nghe và giải đáp mọi thắc mắc của bạn 24/7.
       </p>
     </div>
 
@@ -19,7 +18,7 @@
         </div>
         <h3 class="font-bold text-white text-sm">Địa Chỉ Cụm Rạp</h3>
         <p class="text-gray-400 leading-relaxed">
-          Khu II, Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ (Đại học Cần Thơ).
+          Đại học Cần Thơ, Khu II, Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ.
         </p>
       </div>
 
@@ -40,18 +39,18 @@
         </div>
         <h3 class="font-bold text-white text-sm">Hộp Thư Điện Tử</h3>
         <p class="text-gray-400 leading-relaxed">
-          Email: <span class="text-white font-mono">support@cinevie.vn</span><br />
+          Email: <span class="text-white font-mono">cinemavnam@gmail.com</span><br />
           Hợp tác phát hành: <span class="text-white font-mono">partner@cinevie.vn</span>
         </p>
       </div>
     </div>
 
-    <!-- Contact Form & Direct Inquiries (Điền sẵn tên và email nếu đã đăng nhập) -->
+    <!-- Contact Form & Direct Inquiries -->
     <div class="p-8 rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl space-y-6">
       <div class="border-b border-gray-800 pb-4">
         <h3 class="text-lg font-black text-white">Gửi Lời Nhắn Đến Ban Quản Trị Rạp</h3>
         <p class="text-xs text-gray-400 mt-1">
-          Ý kiến đóng góp của bạn giúp CINEVIE ngày càng hoàn thiện chất lượng dịch vụ rạp chiếu.
+          Ý kiến đóng góp của bạn giúp Cinevie ngày càng hoàn thiện chất lượng dịch vụ rạp chiếu.
         </p>
       </div>
 

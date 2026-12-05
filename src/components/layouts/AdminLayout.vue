@@ -1,11 +1,9 @@
 <template>
   <div class="min-h-screen flex bg-cinema-950 text-gray-100 selection:bg-cinema-crimson selection:text-white">
-    <!-- Admin Sidebar -->
     <aside 
       class="relative bg-cinema-900 border-r border-gray-800 flex flex-col shrink-0 transition-all duration-300 ease-in-out"
       :class="sidebarOpen ? 'w-64' : 'w-20'"
     >
-      <!-- Nút tròn thu gọn / mở rộng nằm trên viền phải Sidebar -->
       <button
         @click="sidebarOpen = !sidebarOpen"
         :title="sidebarOpen ? 'Thu gọn thanh điều hướng' : 'Mở rộng thanh điều hướng'"
@@ -15,7 +13,6 @@
         <ChevronRight v-else class="w-4 h-4" />
       </button>
 
-      <!-- Admin Header / Brand -->
       <div 
         class="h-16 flex items-center border-b border-gray-800 transition-all duration-300"
         :class="sidebarOpen ? 'px-6 gap-3' : 'px-2 justify-center'"
@@ -32,7 +29,6 @@
         </div>
       </div>
 
-      <!-- Navigation Links -->
       <nav class="flex-grow p-3 space-y-1.5 text-sm font-medium">
         <router-link
           to="/admin/dashboard"
@@ -153,13 +149,12 @@
       </div>
     </aside>
 
-    <!-- Main Content Area -->
     <div class="flex-grow flex flex-col overflow-y-auto min-w-0">
       <header class="h-16 bg-cinema-900/60 backdrop-blur-md border-b border-gray-800 px-6 flex items-center justify-between">
-        <h1 class="text-base font-bold text-gray-200 truncate">Hệ Thống Quản Trị Rạp Phim CINEVIE</h1>
+        <h1 class="text-base font-bold text-gray-200 truncate">Hệ Thống Quản Trị Rạp Phim Cinevie</h1>
         <div class="flex items-center gap-2 text-xs shrink-0">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-gray-300 font-medium">Bảng Điều Khiển Trực Tuyến</span>
+          <span class="text-gray-300 font-medium">Bảng Điều Khiển</span>
         </div>
       </header>
 
@@ -192,8 +187,10 @@ const router = useRouter()
 const authStore = useAuthStore()
 const sidebarOpen = ref(true)
 
+const adminPortalPath = import.meta.env.VITE_ADMIN_PORTAL_PATH || '/portal-qtv-99x'
+
 const handleLogout = () => {
   authStore.logout()
-  router.push('/portal-qtv-99x')
+  router.push(adminPortalPath)
 }
 </script>

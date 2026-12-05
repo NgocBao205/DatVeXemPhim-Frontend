@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-8">
-    <!-- Top Action Bar & Real-time Live Health Indicator -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800 pb-4">
       <div>
         <h2 class="text-xl font-black text-white">Tổng Quan Hoạt Động Rạp</h2>
@@ -10,13 +9,11 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <!-- Last Sync Time Badge -->
         <div class="text-xs text-gray-400 font-mono bg-cinema-900 border border-gray-800 px-3 py-1.5 rounded-xl flex items-center gap-2">
           <Clock class="w-3.5 h-3.5 text-cinema-gold" />
           <span>{{ lastUpdated ? `Cập nhật lúc ${lastUpdated}` : 'Đang lấy dữ liệu...' }}</span>
         </div>
 
-        <!-- Refresh Button with Visual Feedback -->
         <button 
           @click="loadAllData"
           :disabled="refreshing"
@@ -28,7 +25,6 @@
       </div>
     </div>
 
-    <!-- 4 KPI Cards (Dữ liệu thực tế & thuật ngữ kinh doanh chuẩn) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
         <div class="flex items-center justify-between text-gray-400">
@@ -49,7 +45,7 @@
         <div class="text-2xl font-black text-white">
           {{ stats.total_tickets }}
         </div>
-        <p class="text-[11px] text-gray-400 font-medium">Vé đã thanh toán & đã vào rạp</p>
+        <p class="text-[11px] text-gray-400 font-medium">Số lượng vé đã bán ra</p>
       </div>
 
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
@@ -75,9 +71,7 @@
       </div>
     </div>
 
-    <!-- Charts Section (Doanh thu 7 ngày & Doanh thu theo phim) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Biểu đồ cột: Doanh thu 7 ngày -->
       <div class="lg:col-span-2 bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4">
         <div class="flex items-center justify-between border-b border-gray-800 pb-3">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -92,7 +86,6 @@
         </div>
       </div>
 
-      <!-- Biểu đồ tròn: Doanh thu theo phim (Có Empty State hoàn hảo) -->
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col justify-between">
         <div class="flex items-center justify-between border-b border-gray-800 pb-3">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -101,12 +94,10 @@
           </h3>
         </div>
 
-        <!-- Khi CÓ doanh thu thật (> 0) -->
         <div v-if="hasMovieRevenue" class="h-56 flex items-center justify-center">
           <Doughnut :data="doughnutChartData" :options="doughnutOptions" />
         </div>
 
-        <!-- Khi CHƯA có dữ liệu doanh thu (Empty State trang nhã) -->
         <div v-else class="h-56 flex flex-col items-center justify-center text-center p-4 space-y-2">
           <div class="w-14 h-14 rounded-full bg-gray-800/80 border border-gray-700/60 flex items-center justify-center text-gray-500 shadow-inner">
             <PieChart class="w-7 h-7 stroke-[1.5]" />
@@ -123,9 +114,7 @@
       </div>
     </div>
 
-    <!-- 2 Columns Cân Đối: Đơn đặt vé mới nhất & Suất chiếu hôm nay (Có ngày tháng + Cân bằng chiều cao) -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Cột trái: Giao dịch đặt vé mới nhất -->
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between border-b border-gray-800 pb-3">
@@ -171,7 +160,6 @@
         </div>
       </div>
 
-      <!-- Cột phải: Suất chiếu sắp tới (Tối đa 4 suất, hiển thị rõ Ngày + Giờ) -->
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between border-b border-gray-800 pb-3">
@@ -227,12 +215,11 @@
       </div>
     </div>
 
-    <!-- Live Health Check Status (Kiểm tra thực tế từng dịch vụ qua /api/admin/health) -->
     <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
         <div class="flex items-center gap-2.5">
           <Activity class="w-4 h-4 text-emerald-400" />
-          <h3 class="text-sm font-bold text-white">Giám Sát Sức Khỏe Dịch Vụ Hệ Thống (Live Health Check)</h3>
+          <h3 class="text-sm font-bold text-white">Giám Sát Sức Khỏe Dịch Vụ Hệ Thống - Live Health Check</h3>
         </div>
         <div class="flex items-center gap-2">
           <span 
@@ -245,12 +232,11 @@
         </div>
       </div>
 
-      <!-- 4 Service Health Badges -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- PostgreSQL -->
         <div class="p-3.5 rounded-xl bg-cinema-950/80 border border-gray-800 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-gray-200">PostgreSQL (Supabase)</span>
+            <span class="text-xs font-bold text-gray-200">PostgreSQL - Supabase</span>
             <span 
               class="w-2 h-2 rounded-full"
               :class="healthData.services?.database?.status === 'up' ? 'bg-emerald-400 shadow-sm shadow-emerald-400' : 'bg-red-500'"
@@ -284,7 +270,7 @@
         <!-- Python AI -->
         <div class="p-3.5 rounded-xl bg-cinema-950/80 border border-gray-800 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-gray-200">Python AI (Gemini)</span>
+            <span class="text-xs font-bold text-gray-200">Python AI - Groq</span>
             <span 
               class="w-2 h-2 rounded-full"
               :class="healthData.services?.ai_service?.status === 'up' ? 'bg-emerald-400 shadow-sm shadow-emerald-400' : 'bg-amber-400'"
@@ -311,7 +297,7 @@
             {{ healthData.services?.socket_io?.message }}
           </div>
           <div class="text-[10px] text-blue-400 font-mono">
-            Clients đang trực tuyến: {{ healthData.services?.socket_io?.connected_clients || 0 }}
+            Clients đang thao tác đặt vé: {{ healthData.services?.socket_io?.connected_clients || 0 }}
           </div>
         </div>
       </div>

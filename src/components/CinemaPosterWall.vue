@@ -1,9 +1,7 @@
 <template>
   <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-    <!-- Grid of multi-directional marquee poster tracks with 3D tilt -->
     <div class="absolute -inset-10 flex flex-col justify-center gap-4 sm:gap-6 opacity-75 transform -rotate-3 scale-110">
       
-      <!-- Hàng 1: Trôi sang TRÁI -->
       <div class="flex overflow-hidden relative">
         <div class="marquee-track flex gap-4 shrink-0 animate-marquee-left">
           <div 
@@ -25,7 +23,6 @@
         </div>
       </div>
 
-      <!-- Hàng 2: Trôi sang PHẢI -->
       <div class="flex overflow-hidden relative">
         <div class="marquee-track flex gap-4 shrink-0 animate-marquee-right">
           <div 
@@ -47,7 +44,6 @@
         </div>
       </div>
 
-      <!-- Hàng 3: Trôi sang TRÁI -->
       <div class="flex overflow-hidden relative">
         <div class="marquee-track flex gap-4 shrink-0 animate-marquee-left-slow">
           <div 
@@ -71,7 +67,6 @@
 
     </div>
 
-    <!-- Cinema Vignette Overlay: Làm rõ hình ảnh hơn (độ tối giảm nhẹ xuống 60-70% để poster hiện rõ sắc nét) -->
     <div class="absolute inset-0 bg-cinema-950/65 backdrop-blur-[2px]"></div>
     <div class="absolute inset-0 bg-radial-gradient from-transparent via-cinema-950/60 to-cinema-950"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-cinema-950 via-transparent to-cinema-950/80"></div>

@@ -14,7 +14,7 @@
           Tạo Tài Khoản Thành Viên
         </h2>
         <p class="text-xs text-gray-300 mt-1 drop-shadow">
-          Đăng ký thành viên CINEVIE để nhận điểm tích lũy và đặc quyền xem phim
+          Đăng ký thành viên Cinevie để nhận điểm tích lũy và đặc quyền xem phim
         </p>
       </div>
 

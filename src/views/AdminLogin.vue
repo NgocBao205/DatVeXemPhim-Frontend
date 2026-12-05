@@ -1,12 +1,8 @@
 <template>
-  <!-- Full Screen Animated Poster Wallpaper Background -->
   <div class="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
-    <!-- Cinema Poster Wall Component: Nhiều hàng ảnh chạy đối chiều trái/phải, sắc nét, chân thực -->
     <CinemaPosterWall />
 
-    <!-- Main Container -->
     <div class="relative z-10 w-full max-w-md my-8">
-      <!-- Portal Brand -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-600 to-cinema-gold shadow-2xl shadow-amber-500/25 mb-4 border border-amber-400/20">
           <ShieldAlert class="w-8 h-8 text-cinema-950 font-black" />

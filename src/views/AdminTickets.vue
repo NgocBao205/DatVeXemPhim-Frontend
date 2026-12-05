@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-8">
-    <!-- Header (Đề mục cha để cuộn mượt về khi chuyển trang) -->
     <div ref="sectionHeaderRef" class="border-b border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 scroll-mt-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-cinema-crimson">Giao Dịch Bán Vé</span>

@@ -1,6 +1,5 @@
 <template>
   <div class="max-w-5xl mx-auto space-y-12 py-4">
-    <!-- Header Hero -->
     <section class="text-center space-y-4">
       <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-cinema-gold/10 text-cinema-gold border border-cinema-gold/30">
         Về CINEVIE Cinema
@@ -9,11 +8,10 @@
         Điểm Hẹn Điện Ảnh <span class="bg-gradient-to-r from-cinema-crimson to-cinema-gold bg-clip-text text-transparent">Đẳng Cấp & Hiện Đại</span>
       </h1>
       <p class="max-w-2xl mx-auto text-xs sm:text-sm text-gray-300 leading-relaxed">
-        CINEVIE là hệ thống cụm rạp chiếu phim kỹ thuật số tiêu chuẩn quốc tế, mang đến không gian giải trí đỉnh cao cùng công nghệ đặt vé trực tuyến thời gian thực mượt mà.
+        Cinevie là hệ thống cụm rạp chiếu phim kỹ thuật số tiêu chuẩn quốc tế, mang đến không gian giải trí đỉnh cao cùng công nghệ đặt vé trực tuyến thời gian thực mượt mà.
       </p>
     </section>
 
-    <!-- Mission & Vision Cards -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="p-8 rounded-3xl bg-cinema-900 border border-gray-800 space-y-4 shadow-xl">
         <div class="w-12 h-12 rounded-2xl bg-cinema-crimson/10 text-cinema-crimson flex items-center justify-center font-bold">
@@ -31,25 +29,23 @@
         </div>
         <h3 class="text-xl font-black text-white">Tầm Nhìn Công Nghệ</h3>
         <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
-          Tiên phong ứng dụng trí tuệ nhân tạo (AI Assistant) chăm sóc khách hàng 24/7 và hệ thống khóa ghế phân tán Upstash Redis, định chuẩn mô hình cụm rạp thông minh số 1 tại khu vực.
+          Tiên phong ứng dụng trí tuệ nhân tạo chăm sóc khách hàng 24/7 và hệ thống khóa ghế phân tán Upstash Redis, định chuẩn mô hình cụm rạp thông minh số 1 tại khu vực.
         </p>
       </div>
     </section>
 
-    <!-- Google Maps Nhúng Thực Tế Vị Trí Của Rạp Chiếu Phim -->
     <section class="space-y-4">
       <div class="border-b border-gray-800 pb-3 flex items-center justify-between">
         <div>
           <span class="text-xs font-bold uppercase tracking-widest text-cinema-crimson">Bản Đồ Chỉ Đường</span>
           <h2 class="text-xl font-black text-white flex items-center gap-2 mt-0.5">
             <MapPin class="w-5 h-5 text-cinema-gold" />
-            Vị Trí Cụm Rạp CINEVIE
+            Vị Trí Cụm Rạp Cinevie
           </h2>
         </div>
         <span class="text-xs text-gray-400 hidden sm:inline">Khu II, Đại Học Cần Thơ, Đường 3/2, Ninh Kiều, TP. Cần Thơ</span>
       </div>
 
-      <!-- Iframe Google Maps Nhúng Cực Đẹp -->
       <div class="relative w-full h-80 rounded-3xl overflow-hidden border border-gray-800 shadow-2xl">
         <iframe 
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3928.841518442885!2d105.7684266!3d10.0299337!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a0895a51d6071f%3A0x9a6a6839359194d2!2zxJDhuqFpIGjhu41jIEPhuqduIFRoxqE!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2s" 
@@ -61,12 +57,11 @@
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
         <div class="absolute bottom-4 left-4 p-3 rounded-xl bg-cinema-950/90 backdrop-blur-md border border-gray-800 text-xs text-gray-300">
-          <b class="text-white">📍 Rạp CINEVIE Cinema</b> • Tầng 3 Tòa Nhà Công Nghệ Thông Tin
+          <b class="text-white">📍 Rạp Cinevie Cinema</b> • Tòa Nhà Công Nghệ Thông Tin
         </div>
       </div>
     </section>
 
-    <!-- FAQ: Câu Hỏi Thường Gặp Của Khách Hàng -->
     <section class="space-y-4">
       <div class="border-b border-gray-800 pb-3">
         <span class="text-xs font-bold uppercase tracking-widest text-cinema-gold">Hỏi & Đáp</span>

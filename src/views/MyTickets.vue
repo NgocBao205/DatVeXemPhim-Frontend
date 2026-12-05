@@ -79,7 +79,7 @@
     <div v-else class="text-center py-16 bg-cinema-900/40 rounded-3xl border border-gray-800 space-y-3">
       <Ticket class="w-12 h-12 text-gray-600 mx-auto" />
       <h3 class="text-base font-bold text-gray-300">Bạn chưa có vé xem phim nào</h3>
-      <p class="text-xs text-gray-500">Hãy chọn bộ phim yêu thích và trải nghiệm rạp chiếu CINEVIE ngay hôm nay</p>
+      <p class="text-xs text-gray-500">Hãy chọn bộ phim yêu thích và trải nghiệm rạp chiếu Cinevie ngay hôm nay</p>
       <router-link
         to="/"
         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 transition-all shadow-md shadow-cinema-crimson/25 mt-2"
@@ -174,8 +174,8 @@ const openQRModal = (ticket) => {
 
 const getTicketQRUrl = (t) => {
   const code = t.booking_code || `CINE-${t.id}`
-  // Tạo ảnh QR Code chứa mã vé chuẩn để POS nhân viên scan
-  return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(code)}`
+  const qrBaseUrl = import.meta.env.VITE_QR_API_URL || 'https://api.qrserver.com/v1/create-qr-code/'
+  return `${qrBaseUrl}?size=250x250&data=${encodeURIComponent(code)}`
 }
 
 onMounted(async () => {

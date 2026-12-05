@@ -428,7 +428,7 @@ const toggleUserStatus = async (user) => {
   }
 
   const nextStatus = user.status === 'Active' ? 'Banned' : 'Active'
-  const actionText = nextStatus === 'Banned' ? 'KHÓA (Ban)' : 'KÍCH HOẠT LẠI'
+  const actionText = nextStatus === 'Banned' ? 'KHÓA' : 'KÍCH HOẠT LẠI'
   
   if (!confirm(`Xác nhận ${actionText} tài khoản:\n- Họ tên: ${user.full_name}\n- Email: ${user.email}`)) return
 

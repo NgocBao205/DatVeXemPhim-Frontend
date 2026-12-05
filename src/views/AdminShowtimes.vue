@@ -15,7 +15,7 @@
           class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-cinema-crimson to-cinema-gold hover:brightness-110 active:scale-95 transition-all shadow-md shadow-cinema-crimson/25 flex items-center gap-2 shrink-0"
         >
           <PlusCircle class="w-4 h-4" />
-          Xếp Lịch Hàng Loạt (Bulk)
+          Xếp Lịch Hàng Loạt
         </button>
       </div>
     </div>
@@ -108,7 +108,7 @@
       </div>
     </div>
 
-    <!-- Bulk Scheduling Modal (z-[100]) -->
+    <!-- Bulk Scheduling Modal -->
     <div 
       v-if="showBulkModal" 
       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -117,13 +117,13 @@
         <div class="flex items-center justify-between border-b border-gray-800 pb-3">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
             <CalendarClock class="w-5 h-5 text-cinema-gold" />
-            Tạo Suất Chiếu Hàng Loạt (Bulk Scheduling)
+            Tạo Suất Chiếu Hàng Loạt
           </h3>
           <button @click="showBulkModal = false" class="text-gray-400 hover:text-white p-1 rounded-lg">✕</button>
         </div>
 
         <form @submit.prevent="handleBulkCreate" class="space-y-4">
-          <!-- Select Movie (Đang chiếu + Sắp chiếu) -->
+          <!-- Select Movie -->
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
               Chọn Phim (Đang chiếu & Sắp chiếu)
@@ -140,7 +140,7 @@
             </select>
           </div>
 
-          <!-- Select Room (Active rooms with capacity) -->
+          <!-- Select Room -->
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">
               Chọn Phòng Chiếu (Chỉ phòng đang hoạt động)
@@ -178,7 +178,7 @@
             />
           </div>
 
-          <!-- Date Range Picker (from_date to to_date) -->
+          <!-- Date Range Picker -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Từ Ngày</label>
@@ -284,7 +284,7 @@
       </div>
     </div>
 
-    <!-- Edit Showtime Modal (z-[100]) -->
+    <!-- Edit Showtime Modal -->
     <div 
       v-if="showEditModal" 
       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -310,7 +310,7 @@
         </div>
 
         <form @submit.prevent="handleUpdateShowtime" class="space-y-4 text-xs">
-          <!-- Movie Title (Read-only) -->
+          <!-- Movie Title -->
           <div>
             <label class="block font-bold uppercase text-gray-400 mb-1">Phim</label>
             <div class="p-2.5 rounded-xl bg-cinema-950 border border-gray-800 text-white font-bold">
@@ -453,7 +453,7 @@
                 {{ formatDateTime(st.start_time) }}
               </td>
 
-              <!-- End Time (With 30m clean up note) -->
+              <!-- End Time -->
               <td class="py-3 px-4 font-mono text-gray-400">
                 {{ formatDateTime(st.end_time) }}
               </td>

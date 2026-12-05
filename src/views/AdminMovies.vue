@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-8">
-    <!-- Header (Đề mục cha để cuộn mượt về khi chuyển trang) -->
+    <!-- Header -->
     <div ref="sectionHeaderRef" class="border-b border-gray-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 scroll-mt-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-cinema-gold">Khu Vực Quản Trị Phim</span>
@@ -10,7 +10,6 @@
         </h1>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Filter Status Dropdown -->
         <select 
           v-model="statusFilter"
           @change="fetchMovies(1, false)"
@@ -398,7 +397,7 @@
               <th class="py-3.5 px-4 text-right">Thao Tác</th>
             </tr>
           </thead>
-          <!-- Giữ nguyên các dòng hiện tại khi đang tải (opacity-50) để không bị sập chiều cao gây nhảy trang -->
+          <!-- Giữ nguyên các dòng hiện tại khi đang tải để không bị sập chiều cao gây nhảy trang -->
           <tbody 
             class="divide-y divide-gray-800/60 transition-opacity" 
             :class="{ 'opacity-50 pointer-events-none': loadingMovies }"

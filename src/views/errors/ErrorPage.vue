@@ -1,13 +1,11 @@
 <template>
   <div class="min-h-screen bg-cinema-950 text-gray-100 flex items-center justify-center p-4 relative overflow-hidden">
-    <!-- Ambient Glow -->
     <div class="absolute inset-0 pointer-events-none">
       <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cinema-crimson/15 rounded-full blur-3xl"></div>
       <div class="absolute bottom-1/4 right-1/3 w-72 h-72 bg-cinema-gold/10 rounded-full blur-3xl"></div>
     </div>
 
     <div class="relative z-10 max-w-lg w-full bg-cinema-900/90 backdrop-blur-xl border border-gray-800 rounded-3xl p-8 sm:p-10 text-center space-y-6 shadow-2xl">
-      <!-- Icon & Code -->
       <div class="space-y-3">
         <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center border shadow-lg" :class="errorConfig.iconBoxClass">
           <component :is="errorConfig.icon" class="w-8 h-8" :class="errorConfig.iconClass" />
@@ -21,7 +19,6 @@
         </p>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button
           v-if="code === 500 || code === 503"

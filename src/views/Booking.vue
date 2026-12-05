@@ -1,6 +1,5 @@
 <template>
   <div class="max-w-6xl mx-auto py-8 px-4 space-y-10">
-    <!-- Header with Showtime Info Summary -->
     <div class="bg-cinema-900/80 border border-gray-800 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl backdrop-blur-md">
       <div class="flex items-center gap-4">
         <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center text-white shrink-0 shadow-lg shadow-cinema-crimson/25">
@@ -32,7 +31,7 @@
       </div>
     </div>
 
-    <!-- Seat Legend (3 Loại Ghế Thực Tế Từ DB) -->
+    <!-- Seat Legend -->
     <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-semibold p-4 rounded-2xl bg-cinema-900/40 border border-gray-800">
       <div class="flex items-center gap-2">
         <div class="w-6 h-6 rounded-lg bg-gray-800 border border-gray-700"></div>
@@ -40,11 +39,11 @@
       </div>
       <div class="flex items-center gap-2">
         <div class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-500/50"></div>
-        <span class="text-amber-400">Ghế VIP (+15.000đ)</span>
+        <span class="text-amber-400">Ghế VIP (Standard +15.000đ)</span>
       </div>
       <div class="flex items-center gap-2">
         <div class="w-6 h-6 rounded-lg bg-pink-500/20 border border-pink-500/50"></div>
-        <span class="text-pink-400">Ghế Đôi Couple (+30.000đ)</span>
+        <span class="text-pink-400">Ghế Đôi Couple (2 Standard +15.000đ)</span>
       </div>
       <div class="flex items-center gap-2">
         <div class="w-6 h-6 rounded-lg bg-emerald-600 border border-emerald-500 shadow-md shadow-emerald-600/30"></div>
@@ -66,7 +65,7 @@
       <span class="text-[11px] uppercase tracking-widest text-gray-500 font-bold">MÀN HÌNH CHÍNH (SCREEN)</span>
     </div>
 
-    <!-- DYNAMIC SEAT MAP (LOAD TRỰC TIẾP TỪ BẢNG SEATS TRONG DATABASE) -->
+    <!-- DYNAMIC SEAT MAP -->
     <div v-if="loadingSeats" class="p-12 text-center text-gray-400 text-sm">
       <Loader2 class="w-8 h-8 animate-spin mx-auto text-cinema-gold mb-2" />
       Đang tải cấu hình sơ đồ ghế phòng chiếu từ hệ thống...
@@ -123,7 +122,7 @@
             class="w-4 h-4 rounded accent-cinema-gold cursor-pointer"
           />
           <div>
-            <span class="font-bold text-cinema-gold">Dùng điểm tích lũy CINEVIE Rewards</span>
+            <span class="font-bold text-cinema-gold">Dùng điểm tích lũy Cinevie Rewards</span>
             <span class="text-gray-400 block text-[11px]">
               Hiện có: <b class="text-white font-mono">{{ availablePoints.toLocaleString('vi-VN') }}</b> điểm • Tối đa 30% hóa đơn (-{{ formatVND(maxUsablePoints) }})
             </span>
@@ -336,7 +335,7 @@ const timerFormatted = computed(() => {
 
 const basePrice = computed(() => Number(showtimeDetails.value?.base_price || 75000))
 
-// Phân nhóm ghế theo hàng động (Group by row_letter)
+// Phân nhóm ghế theo hàng động
 const groupedSeats = computed(() => {
   const groups = {}
   roomSeats.value.forEach(s => {
@@ -361,7 +360,7 @@ const selectedSeatNames = computed(() => {
 const getSeatPrice = (seat) => {
   let p = basePrice.value
   if (seat.type === 'VIP') p += 15000
-  else if (seat.type === 'Couple') p += 30000
+  else if (seat.type === 'Couple') p = p * 2 + 15000
   return p
 }
 
@@ -378,7 +377,7 @@ const isSeatBookedOrLocked = (seatId) => {
   return bookedSeatIds.value.includes(seatId) || lockedSeatIds.value.includes(seatId)
 }
 
-// Click chọn/bỏ chọn ghế tạm thời (phía client)
+// Click chọn/bỏ chọn ghế tạm thời
 const handleSeatClick = (seat) => {
   if (isSeatBookedOrLocked(seat.id) || isLockedPhase.value) return
 
@@ -426,13 +425,13 @@ const confirmAndLockSeats = async () => {
   try {
     const seatIds = selectedSeats.value.map(s => s.id)
     
-    // 1. Gọi API giữ các ghế vào Redis (TTL 300s)
+    // 1. Gọi API giữ các ghế vào Redis
     await api.post('/tickets/lock-seat', {
       showtime_id: showtimeId,
       seat_ids: seatIds
     })
 
-    // 2. Tạo thông tin thanh toán VietQR (kèm tùy chọn dùng điểm)
+    // 2. Tạo thông tin thanh toán VietQR
     const paymentRes = await api.post('/payment/create-url', {
       showtime_id: showtimeId,
       seat_ids: seatIds,
@@ -486,7 +485,7 @@ const cancelPaymentAndUnlock = async () => {
   }
 }
 
-// Xác nhận thanh toán thành công (Mô phỏng Webhook chốt vé vào DB)
+// Xác nhận thanh toán thành công
 const handleSimulateSuccessfulPayment = async () => {
   if (!paymentData.value?.mock_webhook_data) return
   actionLoading.value = true
@@ -501,7 +500,7 @@ const handleSimulateSuccessfulPayment = async () => {
       localStorage.setItem('user', JSON.stringify(authStore.user))
     }
 
-    alert(`🎉 ĐẶT VÉ VÀ THANH TOÁN THÀNH CÔNG!\n\nMã đơn vé: ${res.data.booking_code}\nGhế: ${selectedSeatNames.value.join(', ')}\nSố tiền: ${formatVND(paymentData.value.bank_info?.amount)}\nBạn nhận được: +${res.data.points_earned} Điểm tích lũy!`)
+    alert(`ĐẶT VÉ VÀ THANH TOÁN THÀNH CÔNG!\n\nMã đơn vé: ${res.data.booking_code}\nGhế: ${selectedSeatNames.value.join(', ')}\nSố tiền: ${formatVND(paymentData.value.bank_info?.amount)}\nBạn nhận được: +${res.data.points_earned} Điểm tích lũy!`)
 
     router.push('/my-tickets')
   } catch (err) {
@@ -525,7 +524,8 @@ onMounted(async () => {
   }
 
   // 2. Kết nối Socket.IO để nhận realtime trạng thái khóa ghế và bán ghế
-  socket = io('http://localhost:5000')
+  const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'
+  socket = io(socketUrl)
 
   socket.on('connect', () => {
     socket.emit('join_showtime', showtimeId)

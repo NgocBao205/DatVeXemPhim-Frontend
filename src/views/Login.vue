@@ -30,7 +30,7 @@
             <p>{{ errorMessage }}</p>
             <router-link 
               v-if="suggestAdminPortal" 
-              to="/portal-qtv-99x" 
+              :to="adminPortalPath" 
               class="inline-flex items-center gap-1 font-bold text-cinema-gold underline hover:text-amber-300 mt-1"
             >
               Chuyển đến Cổng Đăng Nhập Quản Trị Viên →
@@ -47,7 +47,7 @@
           <span>{{ successMessage }}</span>
         </div>
 
-        <!-- FORM KHÔI PHỤC MẬT KHẨU (FORGOT PASSWORD) -->
+        <!-- FORM KHÔI PHỤC MẬT KHẨU -->
         <div v-if="showForgotPassword" class="space-y-4 text-xs">
           <!-- Bước 1: Gửi yêu cầu OTP -->
           <div v-if="forgotStep === 1" class="space-y-4">
@@ -262,6 +262,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 const suggestAdminPortal = ref(false)
+const adminPortalPath = import.meta.env.VITE_ADMIN_PORTAL_PATH || '/portal-qtv-99x'
 
 const form = reactive({
   email: '',
@@ -367,10 +368,13 @@ const handleGoogleCredentialResponse = async (response) => {
 
 const renderGoogleButton = () => {
   const btnContainer = document.getElementById('google-btn')
-  if (!btnContainer) return
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+
+  if (!btnContainer || !googleClientId) return
+
   if (window.google?.accounts?.id) {
     window.google.accounts.id.initialize({
-      client_id: '223381933983-msnabh38kh3tj01fpdq7c7vn890id9om.apps.googleusercontent.com',
+      client_id: googleClientId,
       callback: handleGoogleCredentialResponse,
       auto_select: false
     })

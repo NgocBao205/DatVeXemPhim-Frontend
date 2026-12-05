@@ -1,8 +1,6 @@
 <template>
   <div class="space-y-16 pb-16">
-    <!-- 1. Hero Banner Slider Trượt Ngang Với Dãy Dấu Chấm Tròn & Nút Chuyển Tiếp -->
     <section v-if="hotMovies.length > 0" class="relative overflow-hidden rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl">
-      <!-- Container trượt ngang -->
       <div 
         class="flex transition-transform duration-700 ease-in-out"
         :style="{ transform: `translateX(-${currentSlideIndex * 100}%)` }"
@@ -12,7 +10,6 @@
           :key="slideMovie.id"
           class="w-full shrink-0 relative min-h-[460px] sm:min-h-[500px] flex flex-col md:flex-row items-center justify-between p-6 sm:p-10 lg:p-12 gap-8"
         >
-          <!-- Ambient Glow Backlit Background -->
           <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <img 
               :src="slideMovie.poster_url" 
@@ -22,7 +19,6 @@
             <div class="absolute inset-0 bg-gradient-to-t from-cinema-950 via-transparent to-transparent"></div>
           </div>
 
-          <!-- Hero Text Left -->
           <div class="relative z-10 max-w-xl space-y-4 text-left">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-cinema-crimson text-white shadow-md shadow-cinema-crimson/30 flex items-center gap-1.5">
@@ -114,7 +110,7 @@
         <ChevronRight class="w-5 h-5" />
       </button>
 
-      <!-- DÃY DẤU CHẤM TRÒN NHỎ Ở CẠNH DƯỚI (SLIDER DOTS) -->
+      <!-- DÃY DẤU CHẤM TRÒN NHỎ Ở CẠNH DƯỚI -->
       <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 p-1.5 rounded-full bg-cinema-950/80 border border-gray-800 backdrop-blur-md">
         <button
           v-for="(m, idx) in hotMovies"
@@ -127,7 +123,7 @@
       </div>
     </section>
 
-    <!-- 2. Danh Sách Lịch Chiếu Phim Tại Rạp (Kèm Ô Tìm Kiếm & Phân Trang 12 Phim) -->
+    <!-- 2. Danh Sách Lịch Chiếu Phim Tại Rạp -->
     <section ref="moviesSectionRef" class="space-y-6 scroll-mt-24">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-4">
         <div>
@@ -151,7 +147,7 @@
             <Search class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
           </div>
 
-          <!-- Bộ lọc thể loại (Genre Filter) -->
+          <!-- Bộ lọc thể loại -->
           <select 
             v-model="selectedGenre"
             class="px-3 py-1.5 rounded-xl bg-cinema-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-cinema-gold"
@@ -180,7 +176,7 @@
         </div>
       </div>
 
-      <!-- Movies Grid Display (Tối đa 12 phim mỗi trang) -->
+      <!-- Movies Grid Display -->
       <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
         <div v-for="i in 4" :key="i" class="animate-pulse space-y-3 bg-cinema-900 p-4 rounded-2xl border border-gray-800">
           <div class="w-full aspect-[2/3] bg-gray-800 rounded-xl"></div>
@@ -279,7 +275,7 @@
         <p class="text-xs text-gray-500 mt-1">Vui lòng thử tìm kiếm với từ khóa khác</p>
       </div>
 
-      <!-- THANH PHÂN TRANG (PAGINATION) TỐI ĐA 12 PHIM/TRANG -->
+      <!-- THANH PHÂN TRANG TỐI ĐA 12 PHIM/TRANG -->
       <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 pt-4">
         <button
           @click="changePage(currentPage - 1)"
@@ -309,7 +305,7 @@
       </div>
     </section>
 
-    <!-- 3. Khu Vực Công Nghệ Phòng Chiếu Đẳng Cấp -->
+    <!-- Khu Vực Công Nghệ Phòng Chiếu Đẳng Cấp -->
     <section class="space-y-6 pt-4">
       <div class="border-b border-gray-800 pb-4">
         <span class="text-xs font-bold uppercase tracking-widest text-cinema-gold">Hạ Tầng Điện Ảnh</span>

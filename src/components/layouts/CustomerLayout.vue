@@ -1,9 +1,7 @@
 <template>
   <div class="min-h-screen flex flex-col bg-cinema-950 text-gray-100 selection:bg-cinema-crimson selection:text-white">
-    <!-- Header Navigation -->
     <header class="sticky top-0 z-40 bg-cinema-900/90 backdrop-blur-md border-b border-gray-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <!-- Logo & Brand -->
         <router-link to="/" class="flex items-center gap-2 group">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center shadow-lg shadow-cinema-crimson/20 group-hover:scale-105 transition-transform duration-200">
             <Clapperboard class="w-5 h-5 text-white" />
@@ -16,7 +14,6 @@
           </div>
         </router-link>
 
-        <!-- Navigation Links (Desktop) -->
         <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
           <router-link 
             to="/" 
@@ -26,7 +23,6 @@
             Trang Chủ
           </router-link>
 
-          <!-- Dropdown: Khám Phá -->
           <div class="relative group py-2">
             <button 
               type="button"
@@ -64,7 +60,6 @@
             </div>
           </div>
 
-          <!-- Dropdown: Về Chúng Tôi -->
           <div class="relative group py-2">
             <button 
               type="button"
@@ -111,7 +106,6 @@
           </router-link>
         </nav>
 
-        <!-- Right Side: Auth / User Profile -->
         <div class="flex items-center gap-3">
           <template v-if="!authStore.isAuthenticated">
             <router-link 
@@ -155,7 +149,6 @@
                 Quản trị
               </router-link>
 
-              <!-- Logout Button -->
               <button 
                 @click="handleLogout"
                 class="hidden md:inline-flex p-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-all"
@@ -166,7 +159,6 @@
             </div>
           </template>
 
-          <!-- Mobile Hamburger Button -->
           <button
             @click="mobileMenuOpen = !mobileMenuOpen"
             class="md:hidden p-2 rounded-xl bg-cinema-950 border border-gray-800 text-gray-300 hover:text-cinema-gold transition-all"
@@ -178,7 +170,6 @@
         </div>
       </div>
 
-      <!-- Mobile Navigation Drawer -->
       <div 
         v-if="mobileMenuOpen"
         class="md:hidden bg-cinema-900 border-t border-gray-800 px-4 py-4 space-y-3 text-sm"
@@ -190,10 +181,10 @@
         <div class="space-y-1">
           <div class="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Khám Phá</div>
           <router-link to="/movies" @click="mobileMenuOpen = false" class="block px-5 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
-            Phim (Đang chiếu & Sắp chiếu)
+            Phim
           </router-link>
           <router-link to="/showtimes" @click="mobileMenuOpen = false" class="block px-5 py-2 rounded-xl text-gray-300 hover:bg-gray-800">
-            Suất Chiếu (Tra cứu theo ngày)
+            Suất Chiếu
           </router-link>
         </div>
 
@@ -225,15 +216,12 @@
       </div>
     </header>
 
-    <!-- Page Content -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <router-view />
     </main>
 
-    <!-- Floating Chatbot Component (Chỉ hiển thị khi đã đăng nhập) -->
     <Chatbot v-if="authStore.isAuthenticated" />
 
-    <!-- Modern Dark Footer -->
     <footer class="bg-cinema-900 border-t border-gray-800/80 mt-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
@@ -247,23 +235,23 @@
               </span>
             </div>
             <p class="text-sm text-gray-400 leading-relaxed">
-              Hệ thống đặt vé xem phim trực tuyến hiện đại với công nghệ xử lý ghế theo thời gian thực (Redis Lock + WebSockets) và trợ lý ảo thông minh AI.
+              Hệ thống đặt vé xem phim trực tuyến hiện đại với công nghệ xử lý ghế theo thời gian thực và trợ lý ảo thông minh AI.
             </p>
           </div>
 
           <div>
             <h4 class="text-xs uppercase tracking-widest text-cinema-gold font-bold mb-3">Tính Năng Cốt Lõi</h4>
             <ul class="text-sm text-gray-400 space-y-2">
-              <li class="flex items-center gap-2">✓ Khóa ghế tức thì ngăn ngừa Race Condition</li>
-              <li class="flex items-center gap-2">✓ AI Trợ lý CSKH & Lọc Spoiler thông minh</li>
-              <li class="flex items-center gap-2">✓ Đồng bộ bán vé đa kênh Quầy (POS) & Online</li>
+              <li class="flex items-center gap-2">Khóa ghế tức thì ngăn ngừa Race Condition</li>
+              <li class="flex items-center gap-2">AI Trợ lý CSKH & Lọc Spoiler thông minh</li>
+              <li class="flex items-center gap-2">Đồng bộ bán vé đa kênh Quầy & Online</li>
             </ul>
           </div>
 
           <div>
             <h4 class="text-xs uppercase tracking-widest text-cinema-gold font-bold mb-3">Thông Tin Niên Luận</h4>
             <p class="text-sm text-gray-400 leading-relaxed">
-              Trường CNTT & TT — Đại học Cần Thơ (CTU).<br />
+              Trường CNTT & TT — Đại học Cần Thơ.<br />
               Đề tài: Xây dựng hệ thống đặt vé xem phim trực tuyến.
             </p>
           </div>

@@ -3,14 +3,14 @@ import router from '../router';
 import { useAuthStore } from '../stores/auth';
 
 const api = axios.create({
-    baseURL: 'http://localhost:5000/api',
-    timeout: 10000,
+    baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+    timeout: Number(import.meta.env.VITE_API_TIMEOUT) || 10000,
     headers: {
         'Content-Type': 'application/json',
     }
 });
 
-// Dọn dẹp đồng bộ cả localStorage lẫn trạng thái Pinia trên RAM (tránh kẹt tài khoản "Người dùng")
+// Dọn dẹp đồng bộ cả localStorage lẫn trạng thái Pinia trên RAM
 const clearAuthSession = () => {
     try {
         const authStore = useAuthStore();

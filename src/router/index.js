@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import CustomerLayout from '../components/layouts/CustomerLayout.vue'
 import AdminLayout from '../components/layouts/AdminLayout.vue'
+const ADMIN_PORTAL_PATH = import.meta.env.VITE_ADMIN_PORTAL_PATH || '/portal-qtv-99x'
 
 const routes = [
-  // --- NHÁNH 1: DÀNH CHO KHÁCH HÀNG & CỘNG ĐỒNG ---
   {
     path: '/',
     component: CustomerLayout,
@@ -70,7 +70,6 @@ const routes = [
     ]
   },
 
-  // --- NHÁNH 2: CỔNG BÁN VÉ TẠI QUẦY (STAFF POS) ---
   {
     path: '/staff/pos',
     name: 'StaffPOS',
@@ -78,9 +77,8 @@ const routes = [
     meta: { requiresStaff: true }
   },
 
-  // --- NHÁNH 3: DÀNH CHO QUẢN TRỊ VIÊN ---
   {
-    path: '/portal-qtv-99x', 
+    path: ADMIN_PORTAL_PATH,
     name: 'AdminLogin',
     component: () => import('../views/AdminLogin.vue'),
     meta: { guestOnly: true }
@@ -123,7 +121,6 @@ const routes = [
     ]
   },
 
-  // --- NHÁNH 4: TRANG LỖI HỆ THỐNG ---
   {
     path: '/403',
     name: 'Forbidden',
@@ -220,7 +217,7 @@ router.beforeEach((to) => {
 
   if (to.matched.some(record => record.meta.requiresAdmin)) {
     if (!isAuthenticated) {
-      return { path: '/portal-qtv-99x', query: { redirect: to.fullPath } }
+      return { path: ADMIN_PORTAL_PATH, query: { redirect: to.fullPath } }
     }
     if (userRole !== 'Admin') {
       return to.name === 'Forbidden' ? true : { name: 'Forbidden' }

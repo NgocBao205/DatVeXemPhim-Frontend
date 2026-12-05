@@ -71,7 +71,7 @@
               </div>
             </div>
 
-            <!-- Nút Xem Trailer (Tự ẩn nếu phim chưa có trailer) -->
+            <!-- Nút Xem Trailer -->
             <div v-if="trailerEmbedUrl">
               <button
                 type="button"
@@ -411,7 +411,7 @@
         </div>
       </section>
 
-      <!-- Modal Trailer (Tách ra body để không dính margin của space-y-12) -->
+      <!-- Modal Trailer -->
       <Teleport to="body">
         <div
           v-if="showTrailerModal && trailerEmbedUrl"

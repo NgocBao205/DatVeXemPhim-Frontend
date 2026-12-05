@@ -47,9 +47,6 @@
       </button>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- CHẾ ĐỘ 1: GIAO DIỆN TRANG PROFILE GỐC                               -->
-    <!-- =================================================================== -->
     <template v-if="activeMode === 'overview'">
       <!-- Profile Overview Card -->
       <div class="p-6 sm:p-8 rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl flex flex-col sm:flex-row items-center sm:items-start gap-6">
@@ -226,7 +223,7 @@
         </router-link>
       </div>
 
-      <!-- DANH SÁCH PHIM YÊU THÍCH (FAVORITE MOVIES) -->
+      <!-- DANH SÁCH PHIM YÊU THÍCH -->
       <div class="space-y-4 pt-4 border-t border-gray-800">
         <div class="flex items-center justify-between">
           <div>
@@ -302,9 +299,6 @@
       </div>
     </template>
 
-    <!-- =================================================================== -->
-    <!-- CHẾ ĐỘ 2: FORM ĐỔI THÔNG TIN CÁ NHÂN (GIAO DIỆN THẺ RỘNG KIỂU MỚI)   -->
-    <!-- =================================================================== -->
     <div
       v-else-if="activeMode === 'edit-profile'"
       class="p-6 sm:p-8 rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl space-y-6"
@@ -329,7 +323,7 @@
       </div>
 
       <form @submit.prevent="handleUpdateProfile" class="space-y-4 text-xs">
-        <!-- Email (Chỉ đọc) -->
+        <!-- Email -->
         <div>
           <label class="block font-bold uppercase tracking-wider text-gray-400 mb-1.5">
             Địa chỉ Email (Không thể thay đổi)
@@ -410,9 +404,6 @@
       </form>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- CHẾ ĐỘ 3: FORM ĐỔI MẬT KHẨU (GIAO DIỆN THẺ RỘNG + NÚT CON MẮT)       -->
-    <!-- =================================================================== -->
     <div
       v-else-if="activeMode === 'change-password'"
       class="p-6 sm:p-8 rounded-3xl bg-cinema-900 border border-gray-800 shadow-2xl space-y-6"

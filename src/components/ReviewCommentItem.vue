@@ -4,7 +4,6 @@
     :class="depth > 0 && depth <= 4 ? 'ml-4 sm:ml-6 pl-3 border-l-2 border-gray-800' : ''"
   >
     <div class="p-3 rounded-xl bg-cinema-950/80 border border-gray-800/90 space-y-2">
-      <!-- Header bình luận -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs font-bold text-white">{{ comment.user_name }}</span>
@@ -28,7 +27,6 @@
           </span>
         </div>
 
-        <!-- Nút xóa (Chủ bình luận hoặc Admin) -->
         <button
           v-if="canDelete"
           type="button"
@@ -40,7 +38,6 @@
         </button>
       </div>
 
-      <!-- Nội dung bình luận kèm AI Spoiler Shield -->
       <div class="relative">
         <p
           :class="{
@@ -63,7 +60,6 @@
         </div>
       </div>
 
-    <!-- Thanh hành động Trả lời -->
     <div v-if="authStore.isAuthenticated" class="pt-0.5">
     <button
         type="button"
@@ -102,7 +98,6 @@
     </div>
     </div>
 
-    <!-- Đệ quy render các phản hồi con -->
     <div v-if="comment.replies && comment.replies.length > 0" class="space-y-2">
       <ReviewCommentItem
         v-for="reply in comment.replies"

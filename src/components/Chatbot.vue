@@ -1,28 +1,25 @@
 <template>
   <div v-if="authStore.isAuthenticated" class="fixed bottom-6 right-6 z-50">
-    <!-- Chat Toggle Button -->
     <button 
       @click="isOpen = !isOpen" 
       class="w-14 h-14 rounded-full bg-gradient-to-tr from-cinema-crimson to-cinema-gold text-white flex items-center justify-center shadow-xl shadow-cinema-crimson/30 hover:scale-110 active:scale-95 transition-all duration-200 border-2 border-white/20"
-      title="Trợ lý AI CINEVIE"
+      title="Trợ lý AI Cinevie"
     >
       <Bot v-if="!isOpen" class="w-6 h-6" />
       <X v-else class="w-6 h-6" />
     </button>
 
-    <!-- Chat Dialog Window -->
     <div 
       v-if="isOpen" 
       class="absolute bottom-16 right-0 w-[360px] sm:w-[400px] h-[520px] bg-cinema-900/95 backdrop-blur-2xl border border-gray-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200"
     >
-      <!-- Chat Header -->
       <div class="p-4 bg-cinema-950/90 border-b border-gray-800 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cinema-crimson to-cinema-gold flex items-center justify-center text-white shadow-md">
             <Bot class="w-5 h-5" />
           </div>
           <div>
-            <h4 class="text-sm font-black text-white">Trợ lý AI CINEVIE</h4>
+            <h4 class="text-sm font-black text-white">Trợ lý AI Cinevie</h4>
             <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               Sẵn sàng hỗ trợ 24/7
@@ -48,7 +45,6 @@
         </div>
       </div>
 
-      <!-- Messages Stream / Empty Waiting Screen -->
       <div class="flex-grow p-4 overflow-y-auto flex flex-col text-xs" ref="chatContainer">
         <div 
           v-if="messages.length === 0 && !loading" 
@@ -61,7 +57,7 @@
           <div class="space-y-1.5">
             <h5 class="text-sm font-bold text-white">Xin chào {{ authStore.userName }}! Tôi có thể giúp gì cho bạn?</h5>
             <p class="text-xs text-gray-400 leading-relaxed max-w-[270px] mx-auto">
-              Hỏi tôi về lịch chiếu phim hôm nay, giá vé, hoặc gợi ý phim hay đang chiếu tại rạp CINEVIE.
+              Hỏi tôi về lịch chiếu phim hôm nay, giá vé, hoặc gợi ý phim hay đang chiếu tại rạp Cinevie.
             </p>
           </div>
 
@@ -112,7 +108,6 @@
         </div>
       </div>
 
-      <!-- Input Form -->
       <form @submit.prevent="sendMessage" class="p-3 bg-cinema-950 border-t border-gray-800 flex items-center gap-2">
         <input 
           v-model="inputMessage" 

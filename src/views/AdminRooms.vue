@@ -18,7 +18,7 @@
       </button>
     </div>
 
-    <!-- Rooms Cards Grid (3 Columns on Large Screens) -->
+    <!-- Rooms Cards Grid -->
     <div v-if="loadingRooms" class="py-16 text-center text-gray-500">
       <Loader2 class="w-8 h-8 animate-spin mx-auto text-cinema-gold mb-2" />
       Đang tải danh sách phòng chiếu & sơ đồ ghế...
@@ -100,7 +100,7 @@
             </span>
           </div>
 
-          <!-- Dynamic Mini Preview of Screen & Seats Grid (From DB numbers) -->
+          <!-- Dynamic Mini Preview of Screen & Seats Grid -->
           <div class="p-3.5 rounded-xl bg-cinema-950 border border-gray-800 space-y-2">
             <div class="text-[9px] text-gray-500 uppercase tracking-widest text-center font-bold">MÀN HÌNH CHIẾU</div>
             <div class="w-full h-1 bg-gradient-to-r from-transparent via-cinema-gold/40 to-transparent rounded"></div>
@@ -128,12 +128,12 @@
           class="w-full py-2.5 px-3 rounded-xl bg-cinema-800 hover:bg-cinema-700 text-xs font-bold text-cinema-gold hover:text-white transition-all flex items-center justify-center gap-2 mt-2 shadow-sm"
         >
           <Armchair class="w-4 h-4" />
-          Thiết Kế Sơ Đồ Ghế (Interactive)
+          Thiết Kế Sơ Đồ Ghế
         </button>
       </div>
     </div>
 
-    <!-- Create Room Modal (Grid Inputs: rows x cols) -->
+    <!-- Create Room Modal -->
     <div 
       v-if="showCreateModal" 
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
@@ -260,7 +260,7 @@
       </div>
     </div>
 
-    <!-- Interactive Seat Designer Modal (Replaces browser alert) -->
+    <!-- Interactive Seat Designer Modal -->
     <div 
       v-if="selectedRoomDesigner" 
       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"

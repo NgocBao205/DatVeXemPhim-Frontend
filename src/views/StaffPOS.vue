@@ -560,7 +560,7 @@ const handlePosCheckout = async () => {
     })
 
     showPosPaymentModal.value = false
-    alert(`✅ XUẤT VÉ TẠI QUẦY THÀNH CÔNG!\n\nMã đơn vé: ${res.data.booking_code}\nGhế: ${selectedSeatNames.value.join(', ')}\nPhương thức: ${posPaymentMethod.value}`)
+    alert(`XUẤT VÉ TẠI QUẦY THÀNH CÔNG!\n\nMã đơn vé: ${res.data.booking_code}\nGhế: ${selectedSeatNames.value.join(', ')}\nPhương thức: ${posPaymentMethod.value}`)
     
     // Cập nhật ghế đã bán trên màn hình
     seatIds.forEach(id => {
@@ -596,7 +596,7 @@ const handleVerifyEntry = async () => {
   try {
     const res = await api.patch(`/tickets/${foundTicket.value.id}/verify`)
     foundTicket.value.status = res.data.ticket.status
-    alert('✅ Xác nhận khách vào rạp thành công!')
+    alert('Xác nhận khách vào rạp thành công!')
   } catch (err) {
     alert(err.response?.data?.message || 'Lỗi xác nhận vé')
   } finally {
@@ -612,7 +612,8 @@ onMounted(async () => {
     console.error('Lỗi tải suất chiếu POS:', err)
   }
 
-  socket = io('http://localhost:5000')
+  const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'
+  socket = io(socketUrl)
   socket.on('seat_locked', (data) => {
     if (selectedShowtime.value && data.showtime_id == selectedShowtime.value.id) {
       const sId = Number(data.seat_id)
