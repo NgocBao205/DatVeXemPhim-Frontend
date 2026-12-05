@@ -2,9 +2,9 @@ import axios from 'axios';
 import router from '../router';
 import { useAuthStore } from '../stores/auth';
 
-// Khởi tạo một bản sao của Axios với cấu hình mặc định
 const api = axios.create({
     baseURL: 'http://localhost:5000/api',
+    timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
     }
@@ -47,9 +47,14 @@ api.interceptors.response.use(
 
         // 1. Lỗi 401: Hết hạn phiên đăng nhập
         if (status === 401) {
-            const isPublicOrLogin = currentPath === '/login' || currentPath === '/register' || reqUrl.includes('/auth/login') || reqUrl.includes('/favorites');
+            clearAuthSession();
+            const isPublicOrLogin =
+                currentPath === '/' ||
+                currentPath === '/login' ||
+                currentPath === '/register' ||
+                reqUrl.includes('/auth/login') ||
+                reqUrl.includes('/favorites');
             if (!isPublicOrLogin) {
-                clearAuthSession();
                 router.push({ path: '/login', query: { redirect: currentPath } });
             }
         }

@@ -159,13 +159,46 @@ const router = createRouter({
   }
 })
 
+// Hàm kiểm tra JWT hỏng hoặc đã hết hạn
+const isValidJwt = (token) => {
+  if (!token || token === 'null' || token === 'undefined') return false
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return false
+    const payload = JSON.parse(atob(parts[1]))
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
 // Navigation Guard
 router.beforeEach((to) => {
   const token = localStorage.getItem('token')
+  const userRaw = localStorage.getItem('user')
   const userRole = localStorage.getItem('userRole')
-  const isAuthenticated = Boolean(token && token !== 'null' && token !== 'undefined')
 
-  // Nếu đã đăng nhập mà cố truy cập /login hoặc /portal-qtv-99x -> điều hướng thẳng vào trang chính
+  let hasValidUser = false
+  try {
+    const parsedUser = JSON.parse(userRaw || 'null')
+    hasValidUser = Boolean(parsedUser && parsedUser.email)
+  } catch {
+    hasValidUser = false
+  }
+
+  const isAuthenticated = isValidJwt(token) && hasValidUser
+
+  // Nếu token hết hạn hoặc dữ liệu phiên lệch pha -> dọn sạch để không kẹt ở guestOnly
+  if (!isAuthenticated && (token || userRaw || userRole)) {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    localStorage.removeItem('userRole')
+  }
+
+  // Nếu đã đăng nhập hợp lệ mà cố truy cập /login, /register hoặc /portal-qtv-99x
   if (to.matched.some(record => record.meta.guestOnly) && isAuthenticated) {
     if (to.name === 'AdminLogin') {
       return userRole === 'Admin' ? { path: '/admin/dashboard' } : { name: 'Forbidden' }

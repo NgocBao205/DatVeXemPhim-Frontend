@@ -616,17 +616,17 @@ onMounted(async () => {
   try {
     const res = await api.get('/movies?all=true')
     movies.value = res.data?.data || res.data || []
-    await fetchFavorites()
-
-    // Khởi động vòng lặp tự động chuyển slide mỗi 6 giây
-    sliderTimer = setInterval(() => {
-      nextSlide()
-    }, 6000)
   } catch (error) {
     console.error('Lỗi lấy danh sách phim:', error)
   } finally {
     loading.value = false
   }
+
+  fetchFavorites()
+
+  sliderTimer = setInterval(() => {
+    nextSlide()
+  }, 6000)
 })
 
 onUnmounted(() => {
