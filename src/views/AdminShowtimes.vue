@@ -826,7 +826,7 @@ const handleBulkCreate = async () => {
     const dateStr = start.add(i, 'day').format('YYYY-MM-DD')
     for (const timeStr of bulkForm.time_slots) {
       if (timeStr) {
-        startTimes.push(`${dateStr} ${timeStr}:00`)
+        startTimes.push(`${dateStr}T${timeStr}:00+07:00`)
       }
     }
   }
@@ -857,7 +857,7 @@ const handleUpdateShowtime = async () => {
   try {
     const payload = {
       room_id: editForm.room_id,
-      start_time: dayjs(editForm.start_time).format('YYYY-MM-DD HH:mm:ss'),
+      start_time: `${dayjs(editForm.start_time).format('YYYY-MM-DDTHH:mm:ss')}+07:00`,
       base_price: editForm.base_price,
       status: editForm.status
     }
