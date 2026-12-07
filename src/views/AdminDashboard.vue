@@ -34,7 +34,7 @@
         <div class="text-2xl font-black text-white">
           {{ formatPrice(stats.total_revenue) }}
         </div>
-        <p class="text-[11px] text-emerald-400 font-medium">Tổng doanh thu từ trong 30 ngày qua</p>
+        <p class="text-[11px] text-emerald-400 font-medium">Tổng doanh thu trong 30 ngày qua</p>
       </div>
 
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
@@ -45,7 +45,7 @@
         <div class="text-2xl font-black text-white">
           {{ stats.total_tickets }}
         </div>
-        <p class="text-[11px] text-gray-400 font-medium">Số lượng vé đã bán ra trong 30 ngày qua</p>
+        <p class="text-[11px] text-gray-400 font-medium">Số lượng vé đã bán trong 30 ngày qua</p>
       </div>
 
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
@@ -109,7 +109,7 @@
         </div>
 
         <div class="text-[11px] text-center text-gray-400 border-t border-gray-800/60 pt-2">
-          Dựa trên 5 phim đang công chiếu có doanh thu lớn nhất
+          Dựa trên 5 phim đang chiếu có doanh thu lớn nhất
         </div>
       </div>
     </div>
@@ -156,7 +156,7 @@
         </div>
 
         <div class="text-[11px] text-gray-500 border-t border-gray-800/60 pt-2 text-right">
-          Ghi nhận theo thời gian thực từ CSDL
+          Ghi nhận thời gian thực từ CSDL
         </div>
       </div>
 
@@ -210,7 +210,7 @@
         </div>
 
         <div class="text-[11px] text-gray-500 border-t border-gray-800/60 pt-2 text-right">
-          Hiển thị tối đa 4 suất chiếu sắp diễn ra gần nhất
+          Hiển thị 4 suất chiếu sắp diễn ra gần nhất
         </div>
       </div>
     </div>
