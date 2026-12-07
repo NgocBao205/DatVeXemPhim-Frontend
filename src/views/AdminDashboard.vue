@@ -31,15 +31,14 @@
         class="bg-cinema-900 border border-gray-800 hover:border-emerald-500/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
       >
         <div class="flex items-center justify-between text-gray-400">
-          <span class="text-xs font-bold uppercase tracking-wider">Tổng Doanh Thu</span>
+          <span class="text-xs  text-emerald-400 font-bold uppercase tracking-wider">Tổng Doanh Thu</span>
           <DollarSign class="w-4 h-4 text-emerald-400" />
         </div>
         <div class="text-2xl font-black text-white">
           {{ formatPrice(stats.total_revenue) }}
         </div>
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] text-emerald-400 font-medium">Tổng doanh thu trong 30 ngày qua</p>
-          <span class="text-[10px] text-gray-500 group-hover:text-emerald-400 transition-colors">Chi tiết →</span>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] text-emerald-400 font-medium truncate">Doanh thu 30 ngày gần nhất</p>
         </div>
       </div>
 
@@ -48,15 +47,14 @@
         class="bg-cinema-900 border border-gray-800 hover:border-cinema-crimson/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
       >
         <div class="flex items-center justify-between text-gray-400">
-          <span class="text-xs font-bold uppercase tracking-wider">Vé Đã Bán Ra</span>
+          <span class="text-xs text-cinema-crimson font-bold uppercase tracking-wider">Vé Đã Bán Ra</span>
           <Ticket class="w-4 h-4 text-cinema-crimson" />
         </div>
         <div class="text-2xl font-black text-white">
           {{ stats.total_tickets }}
         </div>
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] text-gray-400 font-medium">Số vé đã bán ra trong 30 ngày qua</p>
-          <span class="text-[10px] text-gray-500 group-hover:text-cinema-crimson transition-colors">Xem vé →</span>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] text-gray-400 font-medium truncate">Vé đã bán trong 30 ngày gần nhất</p>
         </div>
       </div>
 
@@ -65,15 +63,14 @@
         class="bg-cinema-900 border border-gray-800 hover:border-cinema-gold/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
       >
         <div class="flex items-center justify-between text-gray-400">
-          <span class="text-xs font-bold uppercase tracking-wider">Phim Đang Chiếu</span>
+          <span class="text-xs text-cinema-gold font-bold uppercase tracking-wider">Phim Đang Chiếu</span>
           <Film class="w-4 h-4 text-cinema-gold" />
         </div>
         <div class="text-2xl font-black text-white">
           {{ stats.total_movies }}
         </div>
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] text-cinema-gold font-medium">Các tựa phim đang mở bán vé</p>
-          <span class="text-[10px] text-gray-500 group-hover:text-cinema-gold transition-colors">Quản lý →</span>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] text-cinema-gold font-medium truncate">Tổng số phim đang mở bán vé</p>
         </div>
       </div>
 
@@ -82,15 +79,14 @@
         class="bg-cinema-900 border border-gray-800 hover:border-blue-400/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
       >
         <div class="flex items-center justify-between text-gray-400">
-          <span class="text-xs font-bold uppercase tracking-wider">Tài Khoản Thành Viên</span>
+          <span class="text-xs text-blue-400 font-bold uppercase tracking-wider">Tài Khoản Thành Viên</span>
           <Users class="w-4 h-4 text-blue-400" />
         </div>
         <div class="text-2xl font-black text-white">
           {{ stats.total_users }}
         </div>
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] text-blue-400 font-medium">Khách hàng & Quản trị viên</p>
-          <span class="text-[10px] text-gray-500 group-hover:text-blue-400 transition-colors">Xem DS →</span>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] text-blue-400 font-medium truncate">Tổng số tài khoản trong CSDL</p>
         </div>
       </div>
     </div>
@@ -121,15 +117,15 @@
       </div>
 
       <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <PieChart class="w-4 h-4 text-cinema-gold" />
-            Thị Phần Doanh Thu Theo Phim
+        <div class="flex items-center justify-between gap-2 border-b border-gray-800 pb-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2 truncate">
+            <PieChart class="w-4 h-4 text-cinema-gold shrink-0" />
+            <span class="truncate">Thị Phần Doanh Thu</span>
           </h3>
           <button
             v-if="allMovieRevenue.length > 0"
             @click="showMovieRevenueModal = true"
-            class="text-[11px] font-bold text-cinema-gold hover:underline"
+            class="text-[11px] font-bold text-cinema-gold hover:underline whitespace-nowrap shrink-0"
           >
             Xem tất cả →
           </button>
