@@ -26,7 +26,10 @@
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+      <div
+        @click="showRevenueModal = true"
+        class="bg-cinema-900 border border-gray-800 hover:border-emerald-500/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
+      >
         <div class="flex items-center justify-between text-gray-400">
           <span class="text-xs font-bold uppercase tracking-wider">Tổng Doanh Thu</span>
           <DollarSign class="w-4 h-4 text-emerald-400" />
@@ -34,10 +37,16 @@
         <div class="text-2xl font-black text-white">
           {{ formatPrice(stats.total_revenue) }}
         </div>
-        <p class="text-[11px] text-emerald-400 font-medium">Tổng doanh thu trong 30 ngày qua</p>
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] text-emerald-400 font-medium">Tổng doanh thu trong 30 ngày qua</p>
+          <span class="text-[10px] text-gray-500 group-hover:text-emerald-400 transition-colors">Chi tiết →</span>
+        </div>
       </div>
 
-      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+      <div
+        @click="$router.push('/admin/tickets')"
+        class="bg-cinema-900 border border-gray-800 hover:border-cinema-crimson/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
+      >
         <div class="flex items-center justify-between text-gray-400">
           <span class="text-xs font-bold uppercase tracking-wider">Vé Đã Bán Ra</span>
           <Ticket class="w-4 h-4 text-cinema-crimson" />
@@ -45,10 +54,16 @@
         <div class="text-2xl font-black text-white">
           {{ stats.total_tickets }}
         </div>
-        <p class="text-[11px] text-gray-400 font-medium">Số lượng vé đã bán trong 30 ngày qua</p>
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] text-gray-400 font-medium">Số vé đã bán ra trong 30 ngày qua</p>
+          <span class="text-[10px] text-gray-500 group-hover:text-cinema-crimson transition-colors">Xem vé →</span>
+        </div>
       </div>
 
-      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+      <div
+        @click="$router.push('/admin/movies')"
+        class="bg-cinema-900 border border-gray-800 hover:border-cinema-gold/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
+      >
         <div class="flex items-center justify-between text-gray-400">
           <span class="text-xs font-bold uppercase tracking-wider">Phim Đang Chiếu</span>
           <Film class="w-4 h-4 text-cinema-gold" />
@@ -56,10 +71,16 @@
         <div class="text-2xl font-black text-white">
           {{ stats.total_movies }}
         </div>
-        <p class="text-[11px] text-cinema-gold font-medium">Các tựa phim đang mở bán vé</p>
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] text-cinema-gold font-medium">Các tựa phim đang mở bán vé</p>
+          <span class="text-[10px] text-gray-500 group-hover:text-cinema-gold transition-colors">Quản lý →</span>
+        </div>
       </div>
 
-      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+      <div
+        @click="$router.push('/admin/users')"
+        class="bg-cinema-900 border border-gray-800 hover:border-blue-400/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
+      >
         <div class="flex items-center justify-between text-gray-400">
           <span class="text-xs font-bold uppercase tracking-wider">Tài Khoản Thành Viên</span>
           <Users class="w-4 h-4 text-blue-400" />
@@ -67,18 +88,31 @@
         <div class="text-2xl font-black text-white">
           {{ stats.total_users }}
         </div>
-        <p class="text-[11px] text-blue-400 font-medium">Khách hàng & Quản trị viên</p>
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] text-blue-400 font-medium">Khách hàng & Quản trị viên</p>
+          <span class="text-[10px] text-gray-500 group-hover:text-blue-400 transition-colors">Xem DS →</span>
+        </div>
       </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
             <TrendingUp class="w-4 h-4 text-cinema-crimson" />
-            Biến Động Doanh Thu & Lượng Vé (7 Ngày Gần Nhất)
+            Biến Động Doanh Thu & Lượng Vé ({{ selectedDays }} Ngày Gần Nhất)
           </h3>
-          <span class="text-xs text-gray-500">Đơn vị: VNĐ</span>
+          <div class="flex items-center gap-1.5">
+            <button
+              v-for="d in [7, 14, 30]"
+              :key="d"
+              @click="changeChartDays(d)"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all"
+              :class="selectedDays === d ? 'bg-cinema-crimson text-white' : 'bg-cinema-950 text-gray-400 hover:text-white border border-gray-800'"
+            >
+              {{ d }} ngày
+            </button>
+          </div>
         </div>
         <div class="h-64 flex items-center justify-center">
           <Bar v-if="barChartData" :data="barChartData" :options="barChartOptions" />
@@ -92,6 +126,13 @@
             <PieChart class="w-4 h-4 text-cinema-gold" />
             Thị Phần Doanh Thu Theo Phim
           </h3>
+          <button
+            v-if="allMovieRevenue.length > 0"
+            @click="showMovieRevenueModal = true"
+            class="text-[11px] font-bold text-cinema-gold hover:underline"
+          >
+            Xem tất cả →
+          </button>
         </div>
 
         <div v-if="hasMovieRevenue" class="h-56 flex items-center justify-center">
@@ -302,6 +343,76 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal Chi Tiết Doanh Thu 30 Ngày -->
+    <div v-if="showRevenueModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div class="w-full max-w-md bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <DollarSign class="w-4 h-4 text-emerald-400" />
+            Chi Tiết Doanh Thu (30 Ngày Qua)
+          </h3>
+          <button @click="showRevenueModal = false" class="text-gray-400 hover:text-white p-1">✕</button>
+        </div>
+        <div class="bg-cinema-950 border border-gray-800 rounded-xl p-4 flex items-center justify-between">
+          <span class="text-xs text-gray-400">Tổng doanh thu</span>
+          <span class="text-lg font-black text-emerald-400">{{ formatPrice(stats.total_revenue) }}</span>
+        </div>
+        <div class="space-y-2 max-h-60 overflow-y-auto">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Theo phương thức thanh toán</div>
+          <div
+            v-for="item in paymentBreakdown"
+            :key="item.payment_method"
+            class="flex items-center justify-between bg-cinema-950/60 border border-gray-800/80 rounded-xl px-4 py-3 text-xs"
+          >
+            <div>
+              <div class="font-bold text-white">{{ item.payment_method }}</div>
+              <div class="text-[11px] text-gray-400">{{ item.ticket_count }} vé</div>
+            </div>
+            <div class="font-bold text-emerald-400">{{ formatPrice(item.revenue) }}</div>
+          </div>
+          <div v-if="paymentBreakdown.length === 0" class="text-xs text-gray-500 text-center py-4">
+            Chưa có giao dịch trong 30 ngày qua
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-gray-800">
+          <button @click="showRevenueModal = false" class="px-4 py-2 rounded-xl bg-gray-800 text-xs font-bold text-gray-300 hover:text-white">Đóng</button>
+          <button @click="showRevenueModal = false; $router.push('/admin/tickets')" class="px-4 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-500">Xem Đơn Đặt Vé →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Bảng Xếp Hạng Doanh Thu Phim -->
+    <div v-if="showMovieRevenueModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div class="w-full max-w-xl bg-cinema-900 border border-gray-800 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <PieChart class="w-4 h-4 text-cinema-gold" />
+            Doanh Thu Tất Cả Phim Đang Chiếu
+          </h3>
+          <button @click="showMovieRevenueModal = false" class="text-gray-400 hover:text-white p-1">✕</button>
+        </div>
+        <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <div
+            v-for="(m, idx) in allMovieRevenue"
+            :key="m.title"
+            class="flex items-center justify-between bg-cinema-950/70 border border-gray-800/80 rounded-xl px-4 py-3 text-xs"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-gray-800 text-cinema-gold font-black flex items-center justify-center shrink-0">{{ idx + 1 }}</span>
+              <div class="truncate">
+                <div class="font-bold text-white truncate">{{ m.title }}</div>
+                <div class="text-[11px] text-gray-400">{{ m.ticket_count }} vé đã bán</div>
+              </div>
+            </div>
+            <div class="font-bold text-emerald-400 shrink-0 ml-3">{{ formatPrice(m.revenue) }}</div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-2 border-t border-gray-800">
+          <button @click="showMovieRevenueModal = false" class="px-4 py-2 rounded-xl bg-gray-800 text-xs font-bold text-gray-300 hover:text-white">Đóng</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -434,11 +545,23 @@ const doughnutOptions = {
   }
 }
 
+const selectedDays = ref(7)
+const showRevenueModal = ref(false)
+const showMovieRevenueModal = ref(false)
+const allMovieRevenue = ref([])
+const paymentBreakdown = ref([])
+
+const changeChartDays = async (days) => {
+  if (selectedDays.value === days) return
+  selectedDays.value = days
+  await loadAllData()
+}
+
 const loadAllData = async () => {
   refreshing.value = true
   try {
     const [statsRes, healthRes] = await Promise.all([
-      api.get('/admin/stats'),
+      api.get(`/admin/stats?days=${selectedDays.value}`),
       api.get('/admin/health')
     ])
 
@@ -452,6 +575,8 @@ const loadAllData = async () => {
       chart_7_days: data.chart7Days || data.chart_7_days || [],
       movie_revenue: data.movieRevenue || data.movie_revenue || []
     }
+    allMovieRevenue.value = data.allMovieRevenue || stats.value.movie_revenue || []
+    paymentBreakdown.value = data.paymentBreakdown || []
     recentTickets.value = data.recentTickets || data.recent_tickets || []
     todayShowtimes.value = data.nextShowtimes || data.today_showtimes || []
     healthData.value = healthRes.data
