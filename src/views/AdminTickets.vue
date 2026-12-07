@@ -46,6 +46,33 @@
       </div>
     </div>
 
+    <!-- Revenue Summary (30 Days - 4 Equal Cards) -->
+    <div v-if="revenueSummary.totalRevenue !== null" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+        <div class="text-xs text-emerald-400 font-bold uppercase tracking-wide">  Doanh Thu 30 Ngày Qua</div>
+        <div class="text-2xl font-black text-emerald-400">{{ formatPrice(revenueSummary.totalRevenue) }}</div>
+        <p class="text-[11px] text-emerald-400/80 font-medium">Tổng thu từ {{ revenueSummary.totalTickets }} vé đã bán</p>
+      </div>
+
+      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Thanh Toán VietQR</div>
+        <div class="text-2xl font-black text-white">{{ formatPrice(vietqrStats.revenue) }}</div>
+        <p class="text-[11px] text-gray-400 font-medium">{{ vietqrStats.ticket_count }} vé thanh toán qua VietQR</p>
+      </div>
+
+      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Thanh Toán Tại Quầy</div>
+        <div class="text-2xl font-black text-white">{{ formatPrice(cashStats.revenue) }}</div>
+        <p class="text-[11px] text-gray-400 font-medium">{{ cashStats.ticket_count }} vé thanh toán bằng tiền mặt</p>
+      </div>
+
+      <div class="bg-cinema-900 border border-gray-800 rounded-2xl p-5 space-y-2 shadow-xl">
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Tài Khoản Giao Dịch</div>
+        <div class="text-2xl font-black text-white">{{ revenueSummary.uniqueBuyers }}</div>
+        <p class="text-[11px] text-gray-400 font-medium">Tài khoản có phát sinh giao dịch</p>
+      </div>
+    </div>
+
     <!-- Tickets Table -->
     <div class="bg-cinema-900 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
       <div class="overflow-x-auto">
@@ -276,7 +303,39 @@ const handleSearchInput = () => {
   }, 300)
 }
 
+const revenueSummary = ref({
+  totalRevenue: null,
+  totalTickets: 0,
+  uniqueBuyers: 0,
+  paymentBreakdown: []
+})
+
+const vietqrStats = computed(() => {
+  const found = revenueSummary.value.paymentBreakdown.find(p => (p.payment_method || '').toLowerCase().includes('vietqr'))
+  return { revenue: Number(found?.revenue || 0), ticket_count: Number(found?.ticket_count || 0) }
+})
+
+const cashStats = computed(() => {
+  const found = revenueSummary.value.paymentBreakdown.find(p => !(p.payment_method || '').toLowerCase().includes('vietqr'))
+  return { revenue: Number(found?.revenue || 0), ticket_count: Number(found?.ticket_count || 0) }
+})
+
+const fetchRevenueSummary = async () => {
+  try {
+    const res = await api.get('/admin/stats')
+    revenueSummary.value = {
+      totalRevenue: res.data?.kpi?.totalRevenue ?? 0,
+      totalTickets: res.data?.kpi?.totalTickets ?? 0,
+      uniqueBuyers: res.data?.kpi?.uniqueBuyers ?? 0,
+      paymentBreakdown: res.data?.paymentBreakdown || []
+    }
+  } catch (err) {
+    console.error('Lỗi tải tóm tắt doanh thu:', err)
+  }
+}
+
 onMounted(() => {
   fetchTickets(1, false)
+  fetchRevenueSummary()
 })
 </script>

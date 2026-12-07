@@ -308,7 +308,7 @@
                   Đã mua vé
                 </span>
                 <span class="text-[10px] text-gray-500">
-                  • {{ formatDate(review.updated_at || review.created_at) }}
+                  • {{ formatDateTime(review.updated_at || review.created_at) }}
                   <span v-if="review.updated_at && review.updated_at !== review.created_at" class="italic">(đã chỉnh sửa)</span>
                 </span>
               </div>
@@ -490,6 +490,7 @@ const reviewError = ref('')
 const formatPrice = (val) => Number(val).toLocaleString('vi-VN') + ' đ'
 const formatTime = (date) => dayjs(date).format('HH:mm')
 const formatDate = (date) => dayjs(date).format('DD/MM/YYYY')
+const formatDateTime = (date) => dayjs(date).format('DD/MM/YYYY HH:mm')
 
 const trailerEmbedUrl = computed(() => {
   const url = movie.value?.trailer_url?.trim()

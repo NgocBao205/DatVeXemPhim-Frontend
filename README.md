@@ -2,7 +2,7 @@
 
 ![Vue.js](https://img.shields.io/badge/Vue.js-3.x-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-Realtime-010101?style=for-the-badge&logo=socket.io&logoColor=white)
 
 **Cinevie** là ứng dụng web đặt vé xem phim trực tuyến hiện đại, cung cấp trải nghiệm đặt vé thời gian thực, thanh toán tự động qua mã VietQR, trợ lý ảo AI tư vấn phim thông minh cùng hệ thống quản trị vận hành rạp toàn diện.
@@ -54,7 +54,7 @@
 | :---------------------- | :-------------------------------------- | :----------------------------------------------------------------- |
 | **Core Framework**      | Vue 3 (`<script setup>`), Vite          | Xây dựng giao diện SPA hiệu năng cao                               |
 | **Styling & Icons**     | Tailwind CSS, `lucide-vue-next`         | Thiết kế giao diện Responsive phong cách rạp chiếu tối giản        |
-| **State & Routing**     | Pinia, Vue Router 4                     | Quản lý phiên đăng nhập, điểm thưởng & bảo vệ route theo JWT/Role  |
+| **State & Routing**     | Pinia 4, Vue Router 5                   | Quản lý phiên đăng nhập, điểm thưởng & bảo vệ route theo JWT/Role  |
 | **Networking**          | Axios, `socket.io-client`               | Giao tiếp REST API & đồng bộ ghế ngồi thời gian thực               |
 | **Data Visualization**  | Chart.js (`vue-chartjs`)                | Vẽ biểu đồ thống kê doanh thu, thị phần phim                       |
 | **Tích hợp & Tiện ích** | Google OAuth, TMDB API, VietQR, `dayjs` | Đăng nhập Google, lấy dữ liệu phim, thanh toán QR, xử lý thời gian |
@@ -65,13 +65,14 @@
 
 ```text
 src/
-├── assets/                 # Tài nguyên tĩnh (CSS, hình ảnh)
+├── assets/                 # Tài nguyên tĩnh (hình ảnh, svg)
 ├── components/             # Các thành phần giao diện tái sử dụng
+│   ├── layouts/            # Khung giao diện chính theo vai trò
+│   │   ├── AdminLayout.vue    # Layout khu vực quản trị & nhân viên
+│   │   └── CustomerLayout.vue # Layout khu vực khách hàng
 │   ├── Chatbot.vue         # Trợ lý ảo AI hỗ trợ khách hàng
+│   ├── CinemaPosterWall.vue # Tường poster phim trang trí
 │   └── ReviewCommentItem.vue # Component hiển thị đánh giá & bình luận lồng nhau
-├── layouts/                # Khung giao diện chính theo vai trò
-│   ├── AdminLayout.vue     # Layout khu vực quản trị & nhân viên
-│   └── CustomerLayout.vue  # Layout khu vực khách hàng
 ├── router/                 # Cấu hình định tuyến & Navigation Guards
 │   └── index.js            # Kiểm tra hạn JWT và phân quyền Customer / Staff / Admin
 ├── services/               # Cấu hình gọi API
@@ -79,18 +80,29 @@ src/
 ├── stores/                 # Quản lý State toàn cục (Pinia)
 │   └── auth.js             # Lưu trữ thông tin User, Token và điểm thưởng
 ├── views/                  # Các trang chức năng chính
-│   ├── admin/              # Các trang quản trị (Dashboard, Movies, Rooms, Showtimes, Tickets, Users, Login)
-│   ├── Home.vue            # Trang chủ
-│   ├── Movies.vue          # Danh sách phim
-│   ├── MovieDetail.vue     # Chi tiết phim, lịch chiếu & đánh giá
+│   ├── errors/             # Trang hiển thị lỗi (ErrorPage.vue)
+│   ├── About.vue           # Giới thiệu hệ thống
+│   ├── AdminDashboard.vue  # Dashboard thống kê & giám sát hệ thống
+│   ├── AdminLogin.vue      # Đăng nhập cổng quản trị
+│   ├── AdminMovies.vue     # Quản lý phim & nhập dữ liệu TMDB
+│   ├── AdminRooms.vue      # Quản lý phòng chiếu & sơ đồ ghế
+│   ├── AdminShowtimes.vue  # Xếp lịch chiếu đơn lẻ & hàng loạt
+│   ├── AdminTickets.vue    # Quản lý đơn đặt vé
+│   ├── AdminUsers.vue      # Quản lý người dùng & phân quyền
 │   ├── Booking.vue         # Chọn ghế, áp điểm thưởng & thanh toán VietQR
+│   ├── Contact.vue         # Trang liên hệ
+│   ├── Home.vue            # Trang chủ
+│   ├── Login.vue           # Đăng nhập (Email/Password & Google OAuth)
+│   ├── MovieDetail.vue     # Chi tiết phim, lịch chiếu & đánh giá
+│   ├── Movies.vue          # Danh sách phim
 │   ├── MyTickets.vue       # Quản lý vé đã đặt & mã QR check-in
 │   ├── Profile.vue         # Hồ sơ cá nhân & phim yêu thích
-│   ├── Login.vue           # Đăng nhập (Email/Password & Google OAuth)
 │   ├── Register.vue        # Đăng ký tài khoản
+│   ├── Showtimes.vue       # Lịch chiếu theo ngày/rạp
 │   └── StaffPOS.vue        # Giao diện bán vé tại quầy dành cho nhân viên
 ├── App.vue                 # Component gốc
-└── main.js                 # Điểm khởi chạy ứng dụng
+├── main.js                 # Điểm khởi chạy ứng dụng
+└── style.css               # Cấu hình Tailwind CSS & style toàn cục
 ```
 
 ---
@@ -109,7 +121,7 @@ Clone repository và cài đặt các gói phụ thuộc:
 
 ```bash
 git clone <repository-url>
-cd cinevie-frontend
+cd frontend-vue
 npm install
 ```
 

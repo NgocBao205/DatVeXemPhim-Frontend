@@ -127,10 +127,16 @@
         >
           <div class="flex items-center gap-2.5">
             <div 
-              class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs uppercase border border-amber-500/30 shrink-0"
+              class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs uppercase border border-amber-500/30 shrink-0 overflow-hidden"
               :title="!sidebarOpen ? `${authStore.userName} (${authStore.userRole})` : ''"
             >
-              {{ authStore.userName.charAt(0) }}
+              <img 
+                v-if="authStore.user?.avatar_url" 
+                :src="authStore.user.avatar_url" 
+                :alt="authStore.userName" 
+                class="w-full h-full object-cover"
+              />
+              <span v-else>{{ authStore.userName.charAt(0) }}</span>
             </div>
             <div v-if="sidebarOpen" class="flex flex-col overflow-hidden">
               <span class="text-xs font-semibold text-gray-200 truncate max-w-[120px]">{{ authStore.userName }}</span>

@@ -27,7 +27,7 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <div
-        @click="showRevenueModal = true"
+        @click="$router.push('/admin/tickets')"
         class="bg-cinema-900 border border-gray-800 hover:border-emerald-500/50 rounded-2xl p-5 space-y-2 shadow-xl cursor-pointer transition-all group"
       >
         <div class="flex items-center justify-between text-gray-400">
@@ -542,10 +542,8 @@ const doughnutOptions = {
 }
 
 const selectedDays = ref(7)
-const showRevenueModal = ref(false)
 const showMovieRevenueModal = ref(false)
 const allMovieRevenue = ref([])
-const paymentBreakdown = ref([])
 
 const changeChartDays = async (days) => {
   if (selectedDays.value === days) return
@@ -572,7 +570,6 @@ const loadAllData = async () => {
       movie_revenue: data.movieRevenue || data.movie_revenue || []
     }
     allMovieRevenue.value = data.allMovieRevenue || stats.value.movie_revenue || []
-    paymentBreakdown.value = data.paymentBreakdown || []
     recentTickets.value = data.recentTickets || data.recent_tickets || []
     todayShowtimes.value = data.nextShowtimes || data.today_showtimes || []
     healthData.value = healthRes.data
