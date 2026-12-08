@@ -136,8 +136,8 @@
             </div>
             <div class="flex flex-wrap gap-3 text-[11px] font-semibold">
               <span class="flex items-center gap-1.5"><div class="w-3.5 h-3.5 rounded bg-gray-800 border border-gray-700"></div> Thường</span>
-              <span class="flex items-center gap-1.5 text-amber-400"><div class="w-3.5 h-3.5 rounded bg-amber-500/20 border border-amber-500/50"></div> VIP (+15k)</span>
-              <span class="flex items-center gap-1.5 text-pink-400"><div class="w-3.5 h-3.5 rounded bg-pink-500/20 border border-pink-500/50"></div> Couple (+30k)</span>
+              <span class="flex items-center gap-1.5 text-amber-400"><div class="w-3.5 h-3.5 rounded bg-amber-500/20 border border-amber-500/50"></div> VIP (+ 15k)</span>
+              <span class="flex items-center gap-1.5 text-pink-400"><div class="w-3.5 h-3.5 rounded bg-pink-500/20 border border-pink-500/50"></div> Couple (2 Thường + 30k)</span>
               <span class="flex items-center gap-1.5 text-emerald-400"><div class="w-3.5 h-3.5 rounded bg-emerald-600"></div> Chọn</span>
               <span class="flex items-center gap-1.5 text-cinema-crimson"><div class="w-3.5 h-3.5 rounded bg-cinema-crimson/30"></div> Đã bán</span>
             </div>
